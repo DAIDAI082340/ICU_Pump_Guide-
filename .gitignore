@@ -1,0 +1,10 @@
+# Office temporary lock files
+~$*.xlsx
+~$*.docx
+~$*.doc
+*.tmp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ICU 常見 Pump 藥物泡法與劑量換算查詢系統</title>
+  <style>
+    :root {
+      --bg-main: #f2f5f7;
+      --bg-card: #ffffff;
+      --primary: #3b596a;       /* 沉穩灰藍 */
+      --primary-dark: #283e4b;
+      --primary-light: #e6edf1;
+      --accent: #9c7a54;        /* 柔和金屬暖棕 */
+      --accent-light: #f6f1eb;
+      --text-main: #1f2933;
+      --text-sub: #52606d;
+      --border: #d9e2ec;
+      --warn-bg: #fef9ec;
+      --warn-border: #eab308;
+      --warn-text: #854d0e;
+      --danger-bg: #fef2f2;
+      --danger-border: #dc2626;
+      --danger-text: #991b1b;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      padding-bottom: 44px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge-ebm {
+      font-size: 0.72rem;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .search-wrap {
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 34px 9px 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #cbd2d9;
+      color: #fff;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .container {
+      padding: 12px 14px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(31, 41, 51, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .step-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-num {
+      background: var(--primary);
+      color: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      flex: 0 0 auto;
+      padding: 5px 11px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    select.drug-select {
+      width: 100%;
+      padding: 12px 38px 12px 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background-color: var(--primary-light);
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--primary-dark);
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .drug-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .spec-pill {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid #e2d3c1;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .prep-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prep-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fafbfc;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s;
+    }
+
+    .prep-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .prep-main {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .prep-sub {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .conc-banner {
+      margin-top: 12px;
+      background: var(--accent-light);
+      border: 1.5px solid #decbb4;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .conc-banner-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .conc-banner-val {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .weight-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .weight-box label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .weight-box small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .weight-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid #cbd2d9;
+      border-radius: 8px;
+      padding: 5px 10px;
+      width: 130px;
+    }
+
+    .weight-input-wrap input {
+      width: 100%;
+      border: none;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-align: right;
+      outline: none;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .calc-box {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      transition: all 0.15s;
+    }
+
+    .calc-box.active-source {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(59, 89, 106, 0.12);
+    }
+
+    .calc-box.danger-border {
+      border-color: var(--danger-border) !important;
+      background: var(--danger-bg) !important;
+    }
+
+    .calc-box-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .calc-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .calc-box.danger-border input {
+      color: var(--danger-text);
+    }
+
+    .calc-box-unit {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .swap-icon {
+      font-size: 1.2rem;
+      color: var(--primary);
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .limit-alert {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .limit-alert.warn {
+      display: block;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .limit-alert.danger {
+      display: block;
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .summary-card {
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .summary-card strong {
+      color: #ffd9a0;
+      font-size: 0.96rem;
+    }
+
+    .ebm-box {
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .ebm-range {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .ebm-note {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 8px 10px;
+      border-radius: 4px;
+      color: #78350f;
+      margin-bottom: 8px;
+    }
+
+    .ebm-ref {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span>ICU Pump 藥物泡法與劑量換算</span>
+    <span class="badge-ebm">實證標準版</span>
+  </h1>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="輸入關鍵字快篩 (如 Levophed, Bosmin, 正腎, 鎮靜...)" />
+    <button class="clear-search" id="clearSearch">✕</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 步驟 1：選藥 -->
+  <div class="card">
+    <div class="step-title"><span class="step-num">1</span>選擇藥物</div>
+    <div class="cat-bar" id="catBar">
+      <button class="cat-chip active" data-cat="all">全部 (15)</button>
+      <button class="cat-chip" data-cat="vaso">升壓 / 強心</button>
+      <button class="cat-chip" data-cat="cardiac">心律 / 擴血管</button>
+      <button class="cat-chip" data-cat="sedation">鎮靜止痛 / 肌鬆</button>
+      <button class="cat-chip" data-cat="other">利尿 / 抗凝血</button>
+    </div>
+    <div class="select-wrap">
+      <select id="drugSelect" class="drug-select"></select>
+      <span class="select-arrow">▼</span>
+    </div>
+    <div class="drug-meta">
+      <span id="drugGeneric"></span>
+      <span class="spec-pill" id="drugSpec"></span>
+    </div>
+  </div>
+
+  <!-- 步驟 2：建議泡法與每 cc 濃度 -->
+  <div class="card">
+    <div class="step-title"><span class="step-num">2</span>建議泡法與每 cc 濃度（點選可切換配方）</div>
+    <div class="prep-list" id="prepList"></div>
+    <div class="conc-banner">
+      <span class="conc-banner-label">目前泡製每 cc 濃度</span>
+      <span class="conc-banner-val" id="concDisplay">20 mcg/cc</span>
+    </div>
+  </div>
+
+  <!-- 步驟 3：雙向劑量與滴數換算 -->
+  <div class="card">
+    <div class="step-title"><span class="step-num">3</span>劑量與 Pump 滴數雙向換算</div>
+
+    <div class="weight-box" id="weightSection">
+      <div>
+        <label for="weightInput">病人體重 (kg)</label>
+        <small id="weightHint">未輸入時預設以 60 kg 計算</small>
+      </div>
+      <div class="weight-input-wrap">
+        <input type="number" id="weightInput" inputmode="decimal" placeholder="60" />
+        <span style="font-weight:700; color:#52606d;">kg</span>
+      </div>
+    </div>
+
+    <div class="calc-grid">
+      <div class="calc-box active-source" id="doseBox">
+        <div class="calc-box-label">劑量</div>
+        <input type="number" id="doseInput" inputmode="decimal" step="any" />
+        <div class="calc-box-unit" id="doseUnitLabel">mcg/kg/min</div>
+      </div>
+
+      <div class="swap-icon">⇄</div>
+
+      <div class="calc-box" id="rateBox">
+        <div class="calc-box-label">Pump 滴數</div>
+        <input type="number" id="rateInput" inputmode="decimal" step="any" />
+        <div class="calc-box-unit">cc / hr</div>
+      </div>
+    </div>
+
+    <div class="limit-alert" id="limitAlert"></div>
+    <div class="summary-card" id="orderSummary"></div>
+  </div>
+
+  <!-- 步驟 4：實證劑量範圍與來源 -->
+  <div class="card">
+    <div class="step-title"><span class="step-num">4</span>實證醫學建議範圍與臨床注意</div>
+    <div class="ebm-box">
+      <div class="ebm-range" id="ebmRange"></div>
+      <div class="ebm-note" id="ebmWarning"></div>
+      <div class="ebm-ref" id="ebmRef"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DRUGS = [
+  {
+    id: "levophed",
+    name: "Levophed (Norepinephrine)",
+    generic: "正腎上腺素｜敗血性休克首選升壓劑",
+    category: "vaso",
+    spec: "4 mg / 4 mL",
+    weightBased: true,
+    doseUnit: "mcg/kg/min",
+    concUnit: "mcg/cc",
+    defaultDose: 0.1,
+    softMax: 0.5,
+    hardMax: 3.0,
+    softMsg: "已達 0.5 mcg/kg/min 臨床高劑量！依 SSC 指引建議考慮加上第二線升壓劑（如 Vasopressin）。",
+    hardMsg: "⚠️ 警告：已超過一般臨床極限（> 3.0 mcg/kg/min）！請立即核對泡製濃度、體重與幫浦設定。",
+    rangeText: "起始 0.01–0.05 mcg/kg/min；臨床常用 0.05–0.5 mcg/kg/min（上限約 1–3 mcg/kg/min）",
+    preps: [
+      { label: "4 支 (16 mg) in 500 mL", note: "單位常規 / ASHP 限水標準濃度", conc: 32, diluent: "D5W 或 N/S" },
+      { label: "2 支 (8 mg) in 500 mL", note: "ASHP 一般標準濃度 (或 1支 in 250 mL)", conc: 16, diluent: "D5W 或 N/S" },
+      { label: "8 支 (32 mg) in 250 mL", note: "ASHP 嚴重限水高濃度", conc: 128, diluent: "D5W 或 N/S" }
+    ],
+    warning: "建議經由中央靜脈導管 (CVC) 輸注，避免周邊外滲造成組織缺血壞死。",
+    ref: "來源：Surviving Sepsis Campaign (SSC) Guidelines; ASHP Standardize 4 Safety; Lexicomp."
+  },
+  {
+    id: "bosmin",
+    name: "Bosmin (Epinephrine)",
+    generic: "腎上腺素｜第二/三線升壓劑",
+    category: "vaso",
+    spec: "1 mg / 1 mL",
+    weightBased: true,
+    doseUnit: "mcg/kg/min",
+    concUnit: "mcg/cc",
+    defaultDose: 0.05,
+    softMax: 0.5,
+    hardMax: 2.0,
+    softMsg: "已超過臨床常用滴定上限（0.5 mcg/kg/min），請密切監測嚴重心搏過速、心律不整與乳酸升高。",
+    hardMsg: "⚠️ 超過上限警示：已超過美國 FDA 仿單最高建議劑量（2.0 mcg/kg/min）！請立即確認醫囑與設定。",
+    rangeText: "起始 0.05–0.1 mcg/kg/min；臨床常用滴定 0.05–0.5 mcg/kg/min（FDA 仿單最高 2 mcg/kg/min）",
+    preps: [
+      { label: "10 支 (10 mg) in 500 mL", note: "單位常規 / ASHP 國際標準濃度", conc: 20, diluent: "N/S 或 D5W" },
+      { label: "4 支 (4 mg) in 100 mL", note: "ASHP 限水濃度 (10支 in 250mL 同濃度)", conc: 40, diluent: "N/S 或 D5W" },
+      { label: "4 支 (4 mg) in 250 mL", note: "部分醫院臨床習慣泡法", conc: 16, diluent: "N/S 或 D5W" },
+      { label: "5 支 (5 mg) in 50 mL", note: "Syringe Pump 高濃度 (10支 in 100mL 同濃度)", conc: 100, diluent: "N/S 或 D5W" }
+    ],
+    warning: "SSC 指引建議作為 Norepinephrine + Vasopressin 後的第三線升壓劑。建議由中央靜脈導管輸注。",
+    ref: "來源：U.S. FDA Epinephrine Prescribing Information; ASHP Standardize 4 Safety; SSC Guidelines."
+  },
+  {
+    id: "dopamine",
+    name: "Dopamine",
+    generic: "多巴胺｜升壓 / 強心劑",
+    category: "vaso",
+    spec: "200 mg / 5 mL",
+    weightBased: true,
+    doseUnit: "mcg/kg/min",
+    concUnit: "mcg/cc",
+    defaultDose: 5,
+    softMax: 15,
+    hardMax: 20,
+    softMsg: "劑量已達 15 mcg/kg/min 以上（強 α 受體血管收縮期），易誘發頻脈與心律不整。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Dopamine 建議最大劑量（20 mcg/kg/min）！不建議再調高，應考慮改用或加上 Norepinephrine。",
+    rangeText: "常用劑量 5–20 mcg/kg/min（<5 mcg/kg/min 腎保護無實證；最大上限 20 mcg/kg/min）",
+    preps: [
+      { label: "4 支 (800 mg) in 500 mL", note: "單位常規 / ASHP 標準濃度 (1.6 mg/cc)", conc: 1600, diluent: "N/S 或 D5W" },
+      { label: "8 支 (1600 mg) in 500 mL", note: "ASHP 限水高濃度 (3.2 mg/cc)", conc: 3200, diluent: "N/S 或 D5W" }
+    ],
+    warning: "敗血性休克不建議作為首選，僅建議用於特定心搏過緩且低血壓患者。不可與 NaHCO3 混合。",
+    ref: "來源：SSC Guidelines; ASHP Standardize 4 Safety; Lexicomp."
+  },
+  {
+    id: "dobutamine",
+    name: "Dobutamine",
+    generic: "多巴酚丁胺｜純強心劑 (Inotrope)",
+    category: "vaso",
+    spec: "250 mg / 5 mL",
+    weightBased: true,
+    doseUnit: "mcg/kg/min",
+    concUnit: "mcg/cc",
+    defaultDose: 5,
+    softMax: 15,
+    hardMax: 20,
+    softMsg: "劑量已達 15 mcg/kg/min 以上，需注意心肌耗氧增加與心律不整風險。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Dobutamine 一般最大建議劑量（20 mcg/kg/min）！請核對醫囑。",
+    rangeText: "強心劑量 2–20 mcg/kg/min（一般最大上限 20 mcg/kg/min）",
+    preps: [
+      { label: "4 支 (1000 mg) in 500 mL", note: "單位常規 / ASHP 標準濃度 (2 mg/cc)", conc: 2000, diluent: "N/S 或 D5W" },
+      { label: "4 支 (1000 mg) in 250 mL", note: "ASHP 限水高濃度 (4 mg/cc)", conc: 4000, diluent: "N/S 或 D5W" }
+    ],
+    warning: "具 β2 血管擴張作用，單獨使用可能使血壓下降，低血壓時需合併 Norepinephrine 使用。",
+    ref: "來源：SSC Guidelines; ASHP Standardize 4 Safety; AHA/ACC Heart Failure Guidelines."
+  },
+  {
+    id: "amiodarone",
+    name: "Amiodarone (Cordarone)",
+    generic: "抗心律不整藥（不需體重）",
+    category: "cardiac",
+    spec: "150 mg / 3 mL",
+    weightBased: false,
+    doseUnit: "mg/min",
+    concUnit: "mg/cc",
+    defaultDose: 1,
+    softMax: 1,
+    hardMax: 1.5,
+    softMsg: "標準維持劑量前 6 小時為 1 mg/min，6 小時後應調降為 0.5 mg/min（24小時總量建議 ≤ 2.2 g）。",
+    hardMsg: "⚠️ 超過上限警示：連續維持輸注不應超過 1 mg/min（單日總量上限 2.2 g）！請確認是否誤將 Loading 當成維持滴速。",
+    rangeText: "前 6 小時維持 1 mg/min；後 18 小時 0.5 mg/min（單日最大總量 2,200 mg）",
+    preps: [
+      { label: "6 支 (900 mg) in 500 mL D5W", note: "單位常規 / ASHP 標準濃度", conc: 1.8, diluent: "限用 D5W" },
+      { label: "3 支 (450 mg) in 300 mL D5W", note: "ASHP 常見維持濃度", conc: 1.5, diluent: "限用 D5W" }
+    ],
+    warning: "必須使用 D5W 稀釋（N/S 易沉澱）！濃度 > 2 mg/cc 須經 CVC 輸注以防嚴重靜脈炎；建議用 0.22 micron 過濾器。",
+    ref: "來源：AHA ACLS Guidelines; ASHP Standardize 4 Safety; Trissel's Injectable Drugs."
+  },
+  {
+    id: "nicardipine",
+    name: "Nicardipine (Perdipine)",
+    generic: "鈣離子通道阻斷降壓劑（不需體重）",
+    category: "cardiac",
+    spec: "10 mg / 10 mL",
+    weightBased: false,
+    doseUnit: "mg/hr",
+    concUnit: "mg/cc",
+    defaultDose: 5,
+    softMax: 12.5,
+    hardMax: 15,
+    softMsg: "已接近最大劑量（15 mg/hr），血壓達標後應逐步調降至維持劑量（約 3 mg/hr）。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Nicardipine 仿單最大劑量（15 mg/hr）！請立即確認血壓與醫囑。",
+    rangeText: "起始 5 mg/hr，每 5–15 分鐘調升 2.5 mg/hr，最大上限 15 mg/hr",
+    preps: [
+      { label: "5 支 (50 mg) + 450 mL (總量 500 mL)", note: "單位常規 / ASHP 標準濃度", conc: 0.1, diluent: "N/S 或 D5W" },
+      { label: "5 支 (50 mg) + 200 mL (總量 250 mL)", note: "ASHP 限水濃度", conc: 0.2, diluent: "N/S 或 D5W" }
+    ],
+    warning: "不可與 5% NaHCO3 或 Lactated Ringer's 混合（會產生沉澱）。周邊輸注每 12 小時需更換注射部位。",
+    ref: "來源：AHA/ASA Stroke & Hypertensive Emergency Guidelines; ASHP Standardize 4 Safety."
+  },
+  {
+    id: "isoket",
+    name: "Isoket (Isosorbide dinitrate)",
+    generic: "硝酸鹽類血管擴張劑（不需體重）",
+    category: "cardiac",
+    spec: "10 mg / 10 mL",
+    weightBased: false,
+    doseUnit: "mg/hr",
+    concUnit: "mg/cc",
+    defaultDose: 2,
+    softMax: 10,
+    hardMax: 20,
+    softMsg: "已超過一般臨床常用上限（10 mg/hr），需密切監測低血壓與嚴重頭痛。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Isoket 建議最高劑量（20 mg/hr）！請立即確認血壓與幫浦設定。",
+    rangeText: "起始 1–2 mg/hr，一般維持 2–10 mg/hr（最高上限 20 mg/hr）",
+    preps: [
+      { label: "2 支 (20 mg) + 80 mL (總量 100 mL)", note: "單位常規濃縮泡法", conc: 0.2, diluent: "N/S 或 D5W" },
+      { label: "5 支 (50 mg) in 500 mL", note: "大容量低濃度泡法", conc: 0.1, diluent: "N/S 或 D5W" }
+    ],
+    warning: "傳統 PVC 管路會大幅吸附藥物，務必使用 PE / PP 非吸附管路。SBP < 90 mmHg 或使用 PDE5 抑制劑禁用。",
+    ref: "來源：ESC Acute Heart Failure Guidelines; Lexicomp; Trissel's Injectable Drugs."
+  },
+  {
+    id: "pge1",
+    name: "PGE1 (Promostan)",
+    generic: "前列腺素 E1｜血管擴張劑",
+    category: "cardiac",
+    spec: "20 mcg / amp",
+    weightBased: true,
+    doseUnit: "mcg/kg/min",
+    concUnit: "mcg/cc",
+    defaultDose: 0.02,
+    softMax: 0.05,
+    hardMax: 0.1,
+    softMsg: "已超過成人周邊血管疾病常用上限（0.05 mcg/kg/min），注意低血壓與潮紅。",
+    hardMsg: "⚠️ 超過上限警示：已超過 PGE1 最大建議劑量（0.1 mcg/kg/min）！請立即確認設定。",
+    rangeText: "成人周邊血管/肺高壓 0.01–0.05 mcg/kg/min（新生兒 PDA 0.05–0.1，上限 0.1）",
+    preps: [
+      { label: "4 支 (80 mcg) in 500 mL", note: "單位常規泡法", conc: 0.16, diluent: "N/S 或 D5W" },
+      { label: "5 支 (100 mcg) in 500 mL", note: "整數易算泡法 (1支 in 100 mL 同濃度)", conc: 0.2, diluent: "N/S 或 D5W" }
+    ],
+    warning: "密切監測血壓下降、呼吸抑制與發燒。泡製後 24 小時內使用完畢。",
+    ref: "來源：Lexicomp Drug Information; UpToDate Alprostadil Monograph."
+  },
+  {
+    id: "dormicum",
+    name: "Dormicum (Midazolam)",
+    generic: "BZD 類鎮靜劑",
+    category: "sedation",
+    spec: "15 mg / 3 mL",
+    weightBased: true,
+    doseUnit: "mg/kg/hr",
+    concUnit: "mg/cc",
+    defaultDose: 0.05,
+    softMax: 0.1,
+    hardMax: 0.2,
+    softMsg: "已達一般鎮靜上限（0.1 mg/kg/hr），建議評估 RASS 分數並考慮每日喚醒或改用非 BZD 鎮靜。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Midazolam 鎮靜最高劑量（0.2 mg/kg/hr）！請確認是否為重積癲癇特殊醫囑。",
+    rangeText: "維持 0.02–0.1 mg/kg/hr（一般上限 0.1–0.2 mg/kg/hr，依 RASS 目標調整）",
+    preps: [
+      { label: "6 支 (90 mg) + 32 mL (總量 50 mL)", note: "單位常規 Syringe Pump 泡法", conc: 1.8, diluent: "N/S 或 D5W" },
+      { label: "5 支 (75 mg) + 60 mL (總量 75 mL)", note: "ASHP 整數標準濃度", conc: 1.0, diluent: "N/S 或 D5W" },
+      { label: "10 支 (150 mg) + 45 mL (總量 75 mL)", note: "ASHP 高濃度", conc: 2.0, diluent: "N/S 或 D5W" }
+    ],
+    warning: "SCCM PADIS 指引建議優先使用 Propofol 或 Dexmedetomidine；腎衰竭患者長期使用易產生活性代謝物蓄積。",
+    ref: "來源：SCCM PADIS Guidelines (Crit Care Med 2018); ASHP Standardize 4 Safety."
+  },
+  {
+    id: "fentanyl",
+    name: "Fentanyl",
+    generic: "強效類鴉片止痛藥",
+    category: "sedation",
+    spec: "0.1 mg (100 mcg) / 2 mL",
+    weightBased: true,
+    doseUnit: "mcg/kg/hr",
+    concUnit: "mcg/cc",
+    defaultDose: 0.5,
+    softMax: 3.0,
+    hardMax: 10.0,
+    softMsg: "劑量已超過 3 mcg/kg/hr，長期輸注易產生脂肪蓄積、腸蠕動減慢與呼吸抑制。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Fentanyl 臨床最高上限（10 mcg/kg/hr）！請立即核對單位與設定。",
+    rangeText: "維持 0.7–10 mcg/kg/hr（臨床常見 0.5–3 mcg/kg/hr；常規 Keep 2 mL/hr = 20 mcg/hr）",
+    preps: [
+      { label: "10 支 (1000 mcg) + 80 mL (總量 100 mL)", note: "單位常規 / ASHP 標準濃度", conc: 10, diluent: "N/S 或 D5W" },
+      { label: "25 支 (2500 mcg) 純原液 50 mL", note: "ASHP 限水不稀釋原液 (Syringe Pump)", conc: 50, diluent: "不需稀釋" }
+    ],
+    warning: "SCCM PADIS 指引第一線靜脈止痛藥，需定期評估 CPOT / BPS 疼痛分數。",
+    ref: "來源：SCCM PADIS Guidelines; ASHP Standardize 4 Safety."
+  },
+  {
+    id: "nimbex",
+    name: "Nimbex (Cisatracurium)",
+    generic: "神經肌肉阻斷劑 (NMBA)",
+    category: "sedation",
+    spec: "50 mg / 5 mL (或 10 mg / 5 mL)",
+    weightBased: true,
+    doseUnit: "mcg/kg/min",
+    concUnit: "mcg/cc",
+    defaultDose: 2,
+    softMax: 3,
+    hardMax: 10,
+    softMsg: "已超過一般維持上限（3 mcg/kg/min），建議搭配 TOF（四連刺激）調整最低有效劑量。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Nimbex 仿單最高上限（10 mcg/kg/min）！請立即核對泡製規格（50mg/5mL vs 10mg/5mL）。",
+    rangeText: "維持 1–3 mcg/kg/min（一般範圍 0.5–10 mcg/kg/min，上限 10 mcg/kg/min）",
+    preps: [
+      { label: "5 支[50mg/5mL] + 25 mL (總量 50 mL)", note: "單位高濃度泡法 (5 mg/cc = 5000 mcg/cc)", conc: 5000, diluent: "N/S 或 D5W" },
+      { label: "10 支[10mg/5mL] 純原液 50 mL", note: "ASHP 標準不稀釋原液 (2 mg/cc = 2000 mcg/cc)", conc: 2000, diluent: "不需稀釋" },
+      { label: "5 支[10mg/5mL] + 25 mL (總量 50 mL)", note: "ASHP 低濃度泡法 (1 mg/cc = 1000 mcg/cc)", conc: 1000, diluent: "N/S 或 D5W" }
+    ],
+    warning: "給予肌鬆劑前必須先確認病人已處於深度鎮靜與止痛狀態！代謝不依賴肝腎功能。",
+    ref: "來源：SCCM Sustained Neuromuscular Blockade Guidelines; ASHP Standardize 4 Safety."
+  },
+  {
+    id: "lasix",
+    name: "Lasix (Furosemide)",
+    generic: "亨利氏環利尿劑（不需體重）",
+    category: "other",
+    spec: "20 mg / 2 mL",
+    weightBased: false,
+    doseUnit: "mg/hr",
+    concUnit: "mg/cc",
+    defaultDose: 10,
+    softMax: 20,
+    hardMax: 40,
+    softMsg: "已達一般連續輸注上限（20 mg/hr），需密切監測血鉀、血鎂與腎功能變化。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Lasix 連續輸注最高建議上限（40 mg/hr）！高劑量快速輸注有耳毒性風險。",
+    rangeText: "先給 IV bolus 20–40 mg 後，連續輸注 5–20 mg/hr（最高上限 40 mg/hr）",
+    preps: [
+      { label: "10 支 (200 mg) + 30 mL (總量 50 mL)", note: "單位常規 Syringe Pump 泡法", conc: 4, diluent: "優先 N/S" },
+      { label: "10 支 (200 mg) + 80 mL (總量 100 mL)", note: "ASHP 標準濃度", conc: 2, diluent: "優先 N/S" },
+      { label: "25 支 (500 mg) 純原液 50 mL", note: "限水不稀釋原液", conc: 10, diluent: "不需稀釋" }
+    ],
+    warning: "不可與酸性溶液（如 D5W）混合以免析出沉澱，優先使用 0.9% N/S 稀釋並避光保存。",
+    ref: "來源：KDIGO AKI Guidelines; ASHP Standardize 4 Safety; Trissel's Injectable Drugs."
+  },
+  {
+    id: "heparin",
+    name: "Heparin",
+    generic: "傳統未分餾肝素 (UFH)",
+    category: "other",
+    spec: "5,000 U / 1 mL (或 25,000 U / 5 mL)",
+    weightBased: true,
+    doseUnit: "Units/kg/hr",
+    concUnit: "Units/cc",
+    defaultDose: 18,
+    softMax: 20,
+    hardMax: 25,
+    softMsg: "劑量已超過 20 Units/kg/hr，請確認最新 aPTT 數值並警覺出血風險。",
+    hardMsg: "⚠️ 超過上限警示：已超過一般抗凝血起始/調整上限（25 Units/kg/hr）！高警訊藥品請立即雙重核對。",
+    rangeText: "VTE/PE 起始 18 Units/kg/hr；ACS 起始 12 Units/kg/hr（上限 1,000 U/hr，依 aPTT 調整）",
+    preps: [
+      { label: "25,000 Units in 500 mL", note: "單位常規 / ASHP 全球統一標準濃度", conc: 50, diluent: "N/S 或 D5W" },
+      { label: "25,000 Units in 250 mL", note: "ASHP 限水濃度", conc: 100, diluent: "N/S 或 D5W" }
+    ],
+    warning: "高警訊藥品！啟用後每 6 小時追蹤 aPTT 與血小板計數（警覺 HIT 肝素引起血小板低下症）。",
+    ref: "來源：CHEST Antithrombotic Guidelines; ACC/AHA ACS Guidelines; ASHP Standardize 4 Safety."
+  },
+  {
+    id: "aggrastat",
+    name: "Aggrastat (Tirofiban)",
+    generic: "GP IIb/IIIa 抗血小板劑",
+    category: "other",
+    spec: "12.5 mg / 50 mL (250 mcg/cc)",
+    weightBased: true,
+    doseUnit: "mcg/kg/min",
+    concUnit: "mcg/cc",
+    defaultDose: 0.15,
+    softMax: 0.15,
+    hardMax: 0.2,
+    softMsg: "標準維持劑量為 0.15 mcg/kg/min（若 CrCl < 60 mL/min 應減半為 0.075 mcg/kg/min）。",
+    hardMsg: "⚠️ 超過上限警示：已超過 Aggrastat 仿單標準維持上限（0.15 mcg/kg/min）！請立即確認腎功能與設定。",
+    rangeText: "負荷 25 mcg/kg (3–5 min) → 維持 0.15 mcg/kg/min（CrCl < 60 減半為 0.075）",
+    preps: [
+      { label: "1 瓶 (50 mL) + 200 mL (總量 250 mL)", note: "單位常規 / 原廠與 ASHP 標準濃度", conc: 50, diluent: "N/S 或 D5W" }
+    ],
+    warning: "腎功能不全（CrCl < 60 mL/min）維持劑量務必減半為 0.075 mcg/kg/min！密切監測出血與血小板。",
+    ref: "來源：ACC/AHA Coronary Revascularization Guidelines; Aggrastat Prescribing Information."
+  },
+  {
+    id: "insulin",
+    name: "Insulin Pump (RI)",
+    generic: "Regular Insulin 胰島素幫浦（不需體重）",
+    category: "other",
+    spec: "100 Units / mL",
+    weightBased: false,
+    doseUnit: "Units/hr",
+    concUnit: "Units/cc",
+    defaultDose: 3,
+    softMax: 10,
+    hardMax: 20,
+    softMsg: "劑量已超過 10 Units/hr，請確認每小時指尖血糖 (Finger stick) 與血鉀濃度。",
+    hardMsg: "⚠️ 超過上限警示：已超過一般 ICU 胰島素幫浦上限（20 Units/hr）！請立即確認是否為 DKA/HHS 特殊醫囑並防範嚴重低血糖。",
+    rangeText: "ICU 血糖目標 140–180 mg/dL（參考：>340給6, 301-340給5, 261-300給4, 221-260給3 U/hr）",
+    preps: [
+      { label: "RI 50 Units (0.5 mL) + N/S 49.5 mL", note: "單位常規 / ASHP 全球統一標準濃度", conc: 1, diluent: "0.9% N/S" }
+    ],
+    warning: "泡製後建議先讓約 20 mL 藥液流過新管路（Priming）以飽和管壁吸附。每 1–2 小時監測血糖與血鉀。",
+    ref: "來源：ADA Standards of Care in Diabetes (Hospital Care); ASHP Standardize 4 Safety."
+  }
+];
+
+let state = {
+  category: "all",
+  keyword: "",
+  selectedId: "bosmin",
+  prepIdx: 0,
+  weightRaw: "",
+  lastEdited: "dose"
+};
+
+const drugSelect = document.getElementById("drugSelect");
+const weightInput = document.getElementById("weightInput");
+const doseInput = document.getElementById("doseInput");
+const rateInput = document.getElementById("rateInput");
+
+function getCurrentDrug() {
+  return DRUGS.find(d => d.id === state.selectedId) || DRUGS[0];
+}
+
+function getEffectiveWeight() {
+  const val = parseFloat(state.weightRaw);
+  return (Number.isFinite(val) && val > 0) ? val : 60;
+}
+
+function getFilteredDrugs() {
+  const kw = state.keyword.trim().toLowerCase();
+  return DRUGS.filter(d => {
+    const matchCat = state.category === "all" || d.category === state.category;
+    const matchKw = !kw || d.name.toLowerCase().includes(kw) || d.generic.toLowerCase().includes(kw);
+    return matchCat && matchKw;
+  });
+}
+
+function populateSelect(autoSwitchIfMissing = true) {
+  const list = getFilteredDrugs();
+  if (list.length === 0) {
+    drugSelect.innerHTML = `<option value="">查無符合關鍵字的藥品</option>`;
+    return false;
+  }
+  drugSelect.innerHTML = list.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
+  if (autoSwitchIfMissing && !list.some(d => d.id === state.selectedId)) {
+    state.selectedId = list[0].id;
+  }
+  drugSelect.value = state.selectedId;
+  return true;
+}
+
+function renderDrugDetails() {
+  const drug = getCurrentDrug();
+  const prep = drug.preps[state.prepIdx] || drug.preps[0];
+
+  document.getElementById("drugGeneric").textContent = drug.generic;
+  document.getElementById("drugSpec").textContent = `單支：${drug.spec}`;
+  document.getElementById("doseUnitLabel").textContent = drug.doseUnit;
+
+  const prepList = document.getElementById("prepList");
+  prepList.innerHTML = drug.preps.map((p, idx) => `
+    <div class="prep-item ${idx === state.prepIdx ? 'selected' : ''}" onclick="selectPrep(${idx})">
+      <div>
+        <div class="prep-main">${p.label}</div>
+        <div class="prep-sub">${p.note}・稀釋液：${p.diluent}</div>
+      </div>
+      <div style="font-weight:800; color:var(--primary); font-size:0.85rem; margin-left:8px; white-space:nowrap;">
+        ${p.conc} ${drug.concUnit}
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("concDisplay").textContent = `${prep.conc} ${drug.concUnit}`;
+  document.getElementById("weightSection").style.display = drug.weightBased ? "flex" : "none";
+
+  document.getElementById("ebmRange").textContent = `實證建議範圍：${drug.rangeText}`;
+  document.getElementById("ebmWarning").innerHTML = `<strong>臨床注意：</strong>${drug.warning}`;
+  document.getElementById("ebmRef").textContent = drug.ref;
+}
+
+function calcRateFromDose(doseVal) {
+  const drug = getCurrentDrug();
+  const prep = drug.preps[state.prepIdx];
+  const w = getEffectiveWeight();
+  if (!Number.isFinite(doseVal) || doseVal < 0) return "";
+
+  let rate = 0;
+  if (drug.doseUnit === "mcg/kg/min") rate = (doseVal * w * 60) / prep.conc;
+  else if (["mg/kg/hr", "mcg/kg/hr", "Units/kg/hr"].includes(drug.doseUnit)) rate = (doseVal * w) / prep.conc;
+  else if (drug.doseUnit === "mg/min") rate = (doseVal * 60) / prep.conc;
+  else rate = doseVal / prep.conc;
+
+  return Number(rate.toFixed(1));
+}
+
+function calcDoseFromRate(rateVal) {
+  const drug = getCurrentDrug();
+  const prep = drug.preps[state.prepIdx];
+  const w = getEffectiveWeight();
+  if (!Number.isFinite(rateVal) || rateVal < 0) return "";
+
+  let dose = 0;
+  if (drug.doseUnit === "mcg/kg/min") dose = (rateVal * prep.conc) / (w * 60);
+  else if (["mg/kg/hr", "mcg/kg/hr", "Units/kg/hr"].includes(drug.doseUnit)) dose = (rateVal * prep.conc) / w;
+  else if (drug.doseUnit === "mg/min") dose = (rateVal * prep.conc) / 60;
+  else dose = rateVal * prep.conc;
+
+  return Number(dose.toFixed(3));
+}
+
+function checkLimitsAndRenderSummary() {
+  const drug = getCurrentDrug();
+  const prep = drug.preps[state.prepIdx];
+  const w = getEffectiveWeight();
+  const isDefaultW = !(parseFloat(state.weightRaw) > 0);
+
+  const doseVal = parseFloat(doseInput.value);
+  const rateVal = parseFloat(rateInput.value);
+
+  const hint = document.getElementById("weightHint");
+  hint.textContent = isDefaultW ? "未輸入，目前預設以 60 kg 計算" : `已套用實際體重 ${w} kg`;
+  hint.style.color = isDefaultW ? "#52606d" : "#283e4b";
+
+  const alertEl = document.getElementById("limitAlert");
+  const doseBox = document.getElementById("doseBox");
+  alertEl.className = "limit-alert";
+  alertEl.textContent = "";
+  doseBox.classList.remove("danger-border");
+
+  if (Number.isFinite(doseVal) && doseVal > 0) {
+    if (drug.hardMax && doseVal > drug.hardMax) {
+      alertEl.className = "limit-alert danger";
+      alertEl.textContent = drug.hardMsg;
+      doseBox.classList.add("danger-border");
+    } else if (drug.softMax && doseVal > drug.softMax) {
+      alertEl.className = "limit-alert warn";
+      alertEl.textContent = `⚡ 高劑量提醒：${drug.softMsg}`;
+    }
+  }
+
+  const dStr = Number.isFinite(doseVal) ? doseVal : "___";
+  const rStr = Number.isFinite(rateVal) ? rateVal : "___";
+  const weightLine = drug.weightBased ? `病人體重 <strong>${w} kg</strong>${isDefaultW ? " (預設)" : ""}，` : "";
+
+  document.getElementById("orderSummary").innerHTML = `
+    <strong>${drug.name}</strong>：${prep.label}（每 cc 含 <strong>${prep.conc} ${drug.concUnit}</strong>）<br>
+    ${weightLine}劑量 <strong>${dStr} ${drug.doseUnit}</strong> ⇄ Pump 滴數 <strong>${rStr} cc/hr</strong>
+  `;
+}
+
+function selectPrep(idx) {
+  state.prepIdx = idx;
+  renderDrugDetails();
+  if (state.lastEdited === "dose") {
+    const d = parseFloat(doseInput.value);
+    rateInput.value = Number.isFinite(d) ? calcRateFromDose(d) : "";
+  } else {
+    const r = parseFloat(rateInput.value);
+    doseInput.value = Number.isFinite(r) ? calcDoseFromRate(r) : "";
+  }
+  checkLimitsAndRenderSummary();
+}
+
+function onDrugChange() {
+  if (!drugSelect.value) return;
+  state.selectedId = drugSelect.value;
+  state.prepIdx = 0;
+  state.lastEdited = "dose";
+  const drug = getCurrentDrug();
+  renderDrugDetails();
+  doseInput.value = drug.defaultDose;
+  rateInput.value = calcRateFromDose(drug.defaultDose);
+  document.getElementById("doseBox").classList.add("active-source");
+  document.getElementById("rateBox").classList.remove("active-source");
+  checkLimitsAndRenderSummary();
+}
+
+// 搜尋框即時篩選
+const searchInput = document.getElementById("searchInput");
+const clearSearch = document.getElementById("clearSearch");
+
+searchInput.addEventListener("input", (e) => {
+  state.keyword = e.target.value;
+  clearSearch.style.display = state.keyword ? "block" : "none";
+  if (populateSelect(true)) onDrugChange();
+});
+
+clearSearch.addEventListener("click", () => {
+  state.keyword = "";
+  searchInput.value = "";
+  clearSearch.style.display = "none";
+  if (populateSelect(true)) onDrugChange();
+});
+
+// 分類頁籤
+document.getElementById("catBar").addEventListener("click", (e) => {
+  if (!e.target.classList.contains("cat-chip")) return;
+  document.querySelectorAll(".cat-chip").forEach(c => c.classList.remove("active"));
+  e.target.classList.add("active");
+  state.category = e.target.dataset.cat;
+  if (populateSelect(true)) onDrugChange();
+});
+
+drugSelect.addEventListener("change", onDrugChange);
+
+weightInput.addEventListener("input", (e) => {
+  state.weightRaw = e.target.value;
+  if (state.lastEdited === "dose") {
+    const d = parseFloat(doseInput.value);
+    rateInput.value = Number.isFinite(d) ? calcRateFromDose(d) : "";
+  } else {
+    const r = parseFloat(rateInput.value);
+    doseInput.value = Number.isFinite(r) ? calcDoseFromRate(r) : "";
+  }
+  checkLimitsAndRenderSummary();
+});
+
+doseInput.addEventListener("input", (e) => {
+  state.lastEdited = "dose";
+  document.getElementById("doseBox").classList.add("active-source");
+  document.getElementById("rateBox").classList.remove("active-source");
+  const d = parseFloat(e.target.value);
+  rateInput.value = Number.isFinite(d) ? calcRateFromDose(d) : "";
+  checkLimitsAndRenderSummary();
+});
+
+rateInput.addEventListener("input", (e) => {
+  state.lastEdited = "rate";
+  document.getElementById("rateBox").classList.add("active-source");
+  document.getElementById("doseBox").classList.remove("active-source");
+  const r = parseFloat(e.target.value);
+  doseInput.value = Number.isFinite(r) ? calcDoseFromRate(r) : "";
+  checkLimitsAndRenderSummary();
+});
+
+// 初始化
+populateSelect(true);
+onDrugChange();
+</script>
+</body>
+</html>
