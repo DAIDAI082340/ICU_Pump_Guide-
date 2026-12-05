@@ -408,7 +408,7 @@
 
     .preset-btn {
       display: grid;
-      grid-template-columns: 88px minmax(0, 1fr) 122px;
+      grid-template-columns: 96px minmax(0, 1fr) 122px;
       align-items: center;
       gap: 10px;
       text-align: left;
@@ -502,6 +502,11 @@
 
     .quick-vol-btn:hover {
       background: var(--primary-light);
+    }
+    .quick-vol-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
 
     .reset-btn {
@@ -1177,8 +1182,8 @@
       .prep-conc-val { font-size: 1.38rem; }
       .preset-btn { display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 9px 10px; }
       .preset-top-wrap { display: flex; align-items: center; gap: 8px; width: 100%; }
-      .preset-tag-cell { flex-shrink: 0; }
-      .preset-tag-cell .prep-tag { width: auto; }
+      .preset-tag-cell { flex-shrink: 0; width: 96px; }
+      .preset-tag-cell .prep-tag { width: 100%; padding: 2px 5px; }
       .preset-formula-cell { font-size: 0.88rem; }
       .preset-conc-cell { border-left: none; padding-left: 0; align-self: flex-end; font-size: 0.92rem; }
       .calc-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
@@ -2672,6 +2677,10 @@ function renderDrugDetails() {
   $("customCountLabel").textContent = `藥品數量 (${drug.unitLabel})`;
   if (document.activeElement !== $("customCount")) $("customCount").value = curCount;
   if (document.activeElement !== $("customVol")) $("customVol").value = curVol;
+  document.querySelectorAll(".quick-vol-btn").forEach(btn => {
+    const v = Number(btn.dataset.vol);
+    btn.classList.toggle("active", Boolean(state.custom) && Number(curVol) === v);
+  });
 
   // 右欄：計算機
   $("modeSwitch").style.display = drug.weightMode === "toggle" ? "inline-flex" : "none";
@@ -2892,6 +2901,7 @@ document.querySelectorAll(".quick-vol-btn").forEach(btn => {
 });
 
 $("resetPrepBtn").addEventListener("click", () => {
+  state.prepIdx = 0;
   state.custom = null;
   renderDrugDetails();
   recalc();
