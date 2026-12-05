@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IV Pump 速查" />
   <link rel="manifest" href="../manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="../icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/icon-180.png?v=2" />
   <title>ICU Pump 藥物泡法與劑量換算（精簡速查版）</title>
   <style>
     :root {
@@ -1195,22 +1195,22 @@
     /* 下拉更新提示條（PWA 獨立視窗 / 手機支援） */
     .ptr-indicator {
       position: fixed;
-      top: calc(10px + env(safe-area-inset-top));
+      top: calc(14px + env(safe-area-inset-top));
       left: 50%;
       transform: translate(-50%, -140%);
       opacity: 0;
-      z-index: 95;
+      z-index: 250;
       pointer-events: none;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
-      background: rgba(21, 37, 47, 0.94);
+      background: rgba(21, 37, 47, 0.96);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
-      font-size: 0.82rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+      font-size: 0.84rem;
       font-weight: 700;
       white-space: nowrap;
       transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
@@ -1222,8 +1222,9 @@
     }
 
     .ptr-indicator.ready {
-      background: var(--primary);
-      border-color: rgba(255, 255, 255, 0.35);
+      background: #263c49;
+      border-color: rgba(232, 207, 160, 0.85);
+      color: #fff;
     }
 
     .ptr-indicator.refreshing {
@@ -3060,16 +3061,19 @@ selectDrug("levophed");
   const ptrEl = $("ptrIndicator");
   const ptrIcon = $("ptrIcon");
   const ptrText = $("ptrText");
+  const containerEl = document.querySelector(".container");
   if (!ptrEl || !ptrIcon || !ptrText) return;
 
-  const DEADZONE_PX = 18;
+  const DEADZONE_PX = 14;
   const TRIGGER_PX = 95;
   let armed = false;
   let isRefreshing = false;
+  let dirLock = null; // null | "vertical" | "cancel"
   let startX = 0;
   let startY = 0;
   let reachedReady = false;
   let hideTimer = null;
+  let snapTimer = null;
 
   function clearHideTimer() {
     if (hideTimer) {
@@ -3078,9 +3082,28 @@ selectDrug("levophed");
     }
   }
 
+  function snapBackContainer() {
+    if (!containerEl) return;
+    if (snapTimer) {
+      clearTimeout(snapTimer);
+      snapTimer = null;
+    }
+    containerEl.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+    containerEl.style.transform = "translate3d(0, 0, 0)";
+    snapTimer = setTimeout(() => {
+      if (containerEl) {
+        containerEl.style.transition = "";
+        containerEl.style.transform = "";
+      }
+      snapTimer = null;
+    }, 240);
+  }
+
   function resetIndicator() {
     armed = false;
+    dirLock = null;
     reachedReady = false;
+    snapBackContainer();
     ptrEl.classList.remove("visible", "ready", "refreshing", "offline");
     ptrIcon.textContent = "↓";
     ptrText.textContent = "繼續下拉以更新";
@@ -3094,6 +3117,7 @@ selectDrug("levophed");
 
     clearHideTimer();
     armed = true;
+    dirLock = null;
     reachedReady = false;
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
@@ -3101,6 +3125,7 @@ selectDrug("levophed");
 
   document.addEventListener("touchmove", e => {
     if (!armed || isRefreshing || e.touches.length !== 1) return;
+    if (dirLock === "cancel") return;
     if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) {
       resetIndicator();
       return;
@@ -3109,15 +3134,35 @@ selectDrug("levophed");
     const dx = e.touches[0].clientX - startX;
     const dy = e.touches[0].clientY - startY;
 
-    if (dy < 0 || Math.abs(dx) > Math.abs(dy) * 0.7) {
-      resetIndicator();
-      return;
+    if (!dirLock) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (dy <= 0 || Math.abs(dx) > Math.abs(dy) * 0.9) {
+        dirLock = "cancel";
+        resetIndicator();
+        return;
+      }
+      dirLock = "vertical";
     }
 
     if (dy <= DEADZONE_PX) {
       reachedReady = false;
       ptrEl.classList.remove("visible", "ready");
+      if (containerEl) {
+        containerEl.style.transition = "none";
+        containerEl.style.transform = "";
+      }
       return;
+    }
+
+    if (e.cancelable) e.preventDefault();
+    if (snapTimer) {
+      clearTimeout(snapTimer);
+      snapTimer = null;
+    }
+    if (containerEl) {
+      const pullOffset = Math.min(52, Math.round((dy - DEADZONE_PX) * 0.48));
+      containerEl.style.transition = "none";
+      containerEl.style.transform = "translate3d(0, " + pullOffset + "px, 0)";
     }
 
     ptrEl.classList.remove("offline", "refreshing");
@@ -3134,7 +3179,7 @@ selectDrug("levophed");
       ptrIcon.textContent = "↓";
       ptrText.textContent = "繼續下拉以更新";
     }
-  }, { passive: true });
+  }, { passive: false });
 
   async function runRefresh() {
     isRefreshing = true;
@@ -3177,7 +3222,9 @@ selectDrug("levophed");
     if (!armed || isRefreshing) return;
     const shouldRefresh = reachedReady;
     armed = false;
+    dirLock = null;
     reachedReady = false;
+    snapBackContainer();
     if (shouldRefresh) {
       runRefresh();
     } else {
