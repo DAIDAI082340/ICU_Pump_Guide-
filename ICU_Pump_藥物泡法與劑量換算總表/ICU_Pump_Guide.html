@@ -114,23 +114,97 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+    }
+
+    .header-spacer {
+      display: none;
     }
 
     header h1 {
       margin: 0;
-      font-size: 1.24rem;
+      font-size: 1.38rem;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      object-fit: cover;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .search-wrap {
       position: relative;
-      flex: 1 1 220px;
-      max-width: 380px;
+      flex: 1 1 240px;
+      max-width: 320px;
+      min-width: 180px;
+    }
+
+    .pwa-install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .pwa-install-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .pwa-install-btn:active {
+      transform: scale(0.98);
+    }
+
+    @media (min-width: 1200px) {
+      .header-inner {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 14px;
+      }
+      .header-spacer {
+        display: block;
+      }
+      .header-right {
+        flex: initial;
+      }
+      .search-wrap {
+        flex: 0 1 300px;
+        width: 300px;
+        max-width: 320px;
+        min-width: 220px;
+      }
     }
 
     .search-wrap input {
@@ -1161,7 +1235,13 @@
 
     @media (max-width: 767px) {
       header { padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 10px calc(14px + env(safe-area-inset-left)); }
-      header h1 { font-size: 1.06rem; }
+      .header-inner { flex-direction: column; align-items: stretch; gap: 8px; }
+      .header-spacer { display: none; }
+      header h1 { font-size: 1.18rem; gap: 8px; justify-content: center; }
+      .header-logo { width: 30px; height: 30px; border-radius: 7px; }
+      .header-right { flex-direction: column; align-items: flex-end; gap: 8px; width: 100%; }
+      .search-wrap { width: 100%; max-width: none; min-width: 0; flex: none; }
+      .pwa-install-btn { font-size: 0.8rem; padding: 6px 12px; }
       .container { padding: 12px calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); gap: 10px; }
       .card { padding: 14px; }
       .select-row { grid-template-columns: 1fr; gap: 8px; }
@@ -1260,6 +1340,71 @@
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
+
+    /* PWA 安裝引導彈窗 */
+    .pwa-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(15, 23, 42, 0.56);
+      padding: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+    .pwa-modal.open { display: flex; }
+    .pwa-modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+    }
+    .pwa-modal-head {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .pwa-modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pwa-modal-body {
+      padding: 15px 16px 17px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+    .pwa-modal-body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .pwa-modal-tip {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -1267,10 +1412,14 @@
 
 <header id="pageHeader">
   <div class="header-inner">
-    <h1><span>ICU Pump 藥物泡法與劑量換算</span></h1>
-    <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="搜尋藥名 (如 Levophed, 正腎, 鎮靜...)" autocomplete="off" />
-      <button type="button" class="clear-search" id="clearSearch" aria-label="清除搜尋">✕</button>
+    <div class="header-spacer" aria-hidden="true"></div>
+    <h1><img src="../icons/icon-180.png?v=5" alt="ICU Pump Logo" class="header-logo" /><span>ICU Pump 藥物泡法與劑量換算</span></h1>
+    <div class="header-right">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="搜尋藥名 (如 Levophed, 正腎, 鎮靜...)" autocomplete="off" />
+        <button type="button" class="clear-search" id="clearSearch" aria-label="清除搜尋">✕</button>
+      </div>
+      <button type="button" class="pwa-install-btn" id="pwaInstallBtn"><span id="pwaBtnIcon">📲</span><span id="pwaBtnLabel">安裝成 App</span></button>
     </div>
   </div>
 </header>
@@ -1514,6 +1663,16 @@
       <button type="button" class="dopa-modal-close" id="closeDopamineModalBtn" aria-label="關閉">✕</button>
     </div>
     <div class="dopa-modal-body" id="dopamineSheetModal"></div>
+  </div>
+</div>
+
+<div class="pwa-modal" id="pwaGuideModal" role="dialog" aria-modal="true" aria-label="安裝離線 App">
+  <div class="pwa-modal-card">
+    <div class="pwa-modal-head">
+      <span id="pwaModalTitle">📲 加入手機桌面（離線 App）</span>
+      <button type="button" class="pwa-modal-close" id="closePwaGuideBtn" aria-label="關閉">✕</button>
+    </div>
+    <div class="pwa-modal-body" id="pwaModalBody"></div>
   </div>
 </div>
 
@@ -3056,6 +3215,97 @@ selectDrug("levophed");
 
 (function initPwaAndPullToRefresh() {
   let swReg = null;
+  let swReady = false;
+  let deferredPrompt = null;
+
+  const pwaInstallBtn = $("pwaInstallBtn");
+  const pwaBtnIcon = $("pwaBtnIcon");
+  const pwaBtnLabel = $("pwaBtnLabel");
+  const pwaGuideModal = $("pwaGuideModal");
+  const pwaModalTitle = $("pwaModalTitle");
+  const pwaModalBody = $("pwaModalBody");
+  const closePwaGuideBtn = $("closePwaGuideBtn");
+
+  const isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  function updatePwaBtn() {
+    if (!pwaInstallBtn || !pwaBtnIcon || !pwaBtnLabel) return;
+    if (isStandalone || (!deferredPrompt && swReady && !isIOS)) {
+      pwaBtnIcon.textContent = "✅";
+      pwaBtnLabel.textContent = "離線 App 已就緒";
+    } else {
+      pwaBtnIcon.textContent = "📲";
+      pwaBtnLabel.textContent = "安裝成 App";
+    }
+  }
+
+  function openPwaModal(title, html) {
+    if (!pwaGuideModal || !pwaModalTitle || !pwaModalBody) return;
+    pwaModalTitle.textContent = title;
+    pwaModalBody.innerHTML = html;
+    pwaGuideModal.classList.add("open");
+  }
+
+  function closePwaModal() {
+    if (pwaGuideModal) pwaGuideModal.classList.remove("open");
+  }
+
+  if (closePwaGuideBtn) closePwaGuideBtn.addEventListener("click", closePwaModal);
+  if (pwaGuideModal) {
+    pwaGuideModal.addEventListener("click", e => { if (e.target === pwaGuideModal) closePwaModal(); });
+  }
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && pwaGuideModal && pwaGuideModal.classList.contains("open")) closePwaModal();
+  });
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    updatePwaBtn();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    swReady = true;
+    updatePwaBtn();
+  });
+
+  if (pwaInstallBtn) {
+    pwaInstallBtn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try { await deferredPrompt.userChoice; } catch (_) {}
+        deferredPrompt = null;
+        updatePwaBtn();
+        return;
+      }
+      if (isStandalone) {
+        openPwaModal("✅ 離線 App 已就緒",
+          "<p>目前已於獨立 App 模式開啟，並完成本機離線快取，沒有網路時也能正常查表與換算。</p>" +
+          "<div class=\"pwa-modal-tip\">💡 在頁面最頂端往下拉一段距離後放開，即可檢查並更新最新版。</div>");
+        return;
+      }
+      if (isIOS) {
+        openPwaModal("📲 加入 iPhone 桌面（離線 App）",
+          "<ol>" +
+          "<li>點螢幕下方 Safari 工具列的 <strong>「分享」</strong>（方框向上箭頭）。</li>" +
+          "<li>往下滑點選 <strong>「加入主畫面」</strong>。</li>" +
+          "<li>點右上角 <strong>「新增」</strong>，桌面就會出現獨立 App 圖示。</li>" +
+          "</ol>" +
+          "<div class=\"pwa-modal-tip\">💡 安裝後即支援離線查表，不需網路也能換算劑量。</div>");
+        return;
+      }
+      openPwaModal("✅ 離線 App 已就緒",
+        "<p>本機離線快取已完成，沒網路也能使用。</p>" +
+        "<p style=\"margin-top:6px;\">若想放到桌面，請點瀏覽器右上角選單（⋮）→ <strong>「安裝應用程式」</strong> 或 <strong>「加到主畫面」</strong>。</p>");
+    });
+  }
+
+  updatePwaBtn();
+
   const isSecureContextForSw = window.location.protocol === "https:" ||
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1";
@@ -3063,7 +3313,14 @@ selectDrug("levophed");
   if ("serviceWorker" in navigator && isSecureContextForSw) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("../sw.js", { scope: "../" })
-        .then(reg => { swReg = reg; })
+        .then(reg => {
+          swReg = reg;
+          return navigator.serviceWorker.ready;
+        })
+        .then(() => {
+          swReady = true;
+          updatePwaBtn();
+        })
         .catch(() => {});
     });
   }
@@ -3123,7 +3380,8 @@ selectDrug("levophed");
     if (isRefreshing || e.touches.length !== 1) return;
     if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) return;
     if (dopamineModal && dopamineModal.classList.contains("open")) return;
-    if (e.target && e.target.closest("input, select, textarea, button, a, .dopa-modal, .dopa-chart-wrap")) return;
+    if (pwaGuideModal && pwaGuideModal.classList.contains("open")) return;
+    if (e.target && e.target.closest("input, select, textarea, button, a, .dopa-modal, .dopa-chart-wrap, .pwa-modal")) return;
 
     clearHideTimer();
     armed = true;
