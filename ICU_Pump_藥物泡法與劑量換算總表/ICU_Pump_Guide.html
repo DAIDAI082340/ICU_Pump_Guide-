@@ -6,22 +6,19 @@
   <meta name="theme-color" content="#283e4b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ICU 常見 Pump 藥物泡法與劑量換算（2025–2026 理論濃度核對版）</title>
+  <title>ICU Pump 藥物泡法與劑量換算（精簡速查版）</title>
   <style>
     :root {
       --bg-main: #f2f5f7;
       --bg-card: #ffffff;
-      --primary: #3b596a;       /* 沉穩灰藍 */
+      --primary: #3b596a;
       --primary-dark: #283e4b;
       --primary-light: #e6edf1;
-      --accent: #9c7a54;        /* 柔和金屬暖棕 */
+      --accent: #9c7a54;
       --accent-light: #f6f1eb;
       --text-main: #1f2933;
       --text-sub: #52606d;
       --border: #d9e2ec;
-      --info-bg: #eef4f8;
-      --info-border: #8fb1c4;
-      --info-text: #244050;
       --warn-bg: #fef9ec;
       --warn-border: #eab308;
       --warn-text: #854d0e;
@@ -29,7 +26,6 @@
       --danger-border: #dc2626;
       --danger-text: #991b1b;
       --radius: 16px;
-      --sticky-top: 84px;
     }
 
     * {
@@ -49,7 +45,7 @@
 
     body {
       margin: 0;
-      padding: 0;
+      padding: 0 0 calc(32px + env(safe-area-inset-bottom));
       width: 100%;
       max-width: 100%;
       overflow-x: clip;
@@ -57,18 +53,15 @@
       touch-action: pan-y;
       background-color: var(--bg-main);
       color: var(--text-main);
-      padding-bottom: calc(36px + env(safe-area-inset-bottom));
-      line-height: 1.5;
+      line-height: 1.48;
     }
 
-    /* 防止 iOS / Android 點擊與拖曳產生藍色選取高亮 */
     header,
-    .step-title,
+    .card-label,
     .cat-chip,
-    .prep-item,
+    .prep-tag,
     .mode-btn,
     button,
-    .conc-banner,
     .swap-icon,
     summary {
       user-select: none;
@@ -82,7 +75,6 @@
       -webkit-user-select: text;
     }
 
-    /* 隱藏瀏覽器原生超小上下箭頭，保留 step="any" 自由輸入 */
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -104,19 +96,21 @@
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));
+      padding: calc(10px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 10px calc(18px + env(safe-area-inset-left));
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
     }
 
     .header-inner {
-      max-width: 1840px;
+      max-width: 1320px;
       margin: 0 auto;
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     header h1 {
@@ -125,29 +119,19 @@
       font-weight: 800;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .badge-ebm {
-      font-size: 0.84rem;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      padding: 3px 10px;
-      border-radius: 20px;
-      font-weight: 600;
-      white-space: nowrap;
     }
 
     .search-wrap {
       position: relative;
-      width: 100%;
+      flex: 1 1 220px;
+      max-width: 380px;
     }
 
     .search-wrap input {
       width: 100%;
-      padding: 10px 38px 10px 14px;
+      padding: 8px 34px 8px 12px;
       border-radius: 10px;
       border: 1.5px solid transparent;
       font-size: 1rem; /* >= 16px 防止 iOS 自動放大 */
@@ -158,17 +142,17 @@
 
     .clear-search {
       position: absolute;
-      right: 10px;
+      right: 8px;
       top: 50%;
       transform: translateY(-50%);
-      background: #9aa5b1;
-      color: #fff;
       border: none;
-      width: 24px;
-      height: 24px;
+      background: #e2e8f0;
+      color: var(--text-sub);
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      font-size: 13px;
-      line-height: 1;
+      font-size: 0.74rem;
+      font-weight: 800;
       cursor: pointer;
       display: none;
       align-items: center;
@@ -177,377 +161,533 @@
 
     .container {
       width: 100%;
-      max-width: 1840px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 16px calc(14px + env(safe-area-inset-right)) 20px calc(14px + env(safe-area-inset-left));
+      padding: 14px calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .main-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
+      gap: 14px;
       align-items: start;
     }
 
-    .col-prep,
-    .col-calc,
-    .col-ebm {
-      min-width: 0;
+    @media (min-width: 768px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+        gap: 16px;
+      }
+    }
+
+    .col-stack {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
+      min-width: 0;
     }
 
     .card {
       background: var(--bg-card);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 3px 12px rgba(31, 41, 51, 0.06);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: 0 3px 10px rgba(31, 41, 51, 0.05);
       min-width: 0;
     }
 
-    .step-title {
-      font-size: 1.15rem;
+    .card-label {
+      font-size: 0.8rem;
       font-weight: 800;
-      color: var(--primary);
-      margin: 0 0 14px 0;
+      color: var(--text-sub);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 9px;
-      line-height: 1.35;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .step-num {
-      background: var(--primary);
-      color: #fff;
-      width: 28px;
-      height: 28px;
-      flex: 0 0 28px;
-      border-radius: 50%;
-      font-size: 0.95rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    /* 分類按鈕 */
     .cat-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .cat-chip {
-      flex: 0 0 auto;
-      padding: 7px 14px;
-      border-radius: 20px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
       color: var(--text-sub);
-      font-size: 0.96rem;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
     }
 
     .cat-chip.active {
       background: var(--primary);
-      color: #fff;
       border-color: var(--primary);
+      color: #fff;
     }
 
-    .select-wrap {
-      width: 100%;
+    .select-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     select.drug-select {
-      width: 100%;
-      padding: 13px 16px;
-      font-size: 1.22rem; /* >= 16px */
-      font-weight: 800;
-      color: var(--primary-dark);
-      background-color: var(--primary-light);
-      border: 2px solid var(--primary);
-      border-radius: 12px;
-      outline: none;
-      cursor: pointer;
-      line-height: 1.35;
-    }
-
-    .drug-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-      font-size: 1rem;
-      color: var(--text-sub);
-    }
-
-    .drug-meta > * {
+      flex: 1 1 200px;
       min-width: 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .spec-pill {
-      background: var(--accent-light);
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--accent);
-      border: 1px solid #e2d3c1;
-      padding: 4px 11px;
+      background: var(--accent-light);
+      border: 1px solid #e5d7c5;
+      padding: 5px 10px;
       border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      max-width: 100%;
-      word-break: break-word;
-    }
-
-    /* 步驟 2：泡法卡片與右側濃度置中垂直分隔線 */
-    .prep-list {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .prep-item {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      background: #fafbfc;
-      cursor: pointer;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: stretch;
-      gap: 12px;
-      transition: background-color 0.15s, border-color 0.15s;
-      min-width: 0;
-    }
-
-    .prep-item.selected {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      box-shadow: 0 2px 8px rgba(59, 89, 106, 0.12);
-    }
-
-    .prep-info {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .prep-head {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 5px;
-      min-width: 0;
-    }
-
-    .prep-tag {
-      display: inline-block;
-      font-size: 0.84rem;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 6px;
-      background: #e2ecf2;
-      color: var(--primary-dark);
-    }
-
-    .prep-tag.non-ashp {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-
-    .prep-tag.neutral {
-      background: #f1f5f9;
-      color: #334e68;
-      border: 1px solid #cbd2d9;
-    }
-
-    .prep-sub {
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      margin-top: 0;
-      word-break: break-word;
-    }
-
-    .prep-main {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.38;
-      word-break: break-word;
-    }
-
-    .prep-alt {
-      font-size: 0.86rem;
-      color: var(--text-sub);
-      margin-top: 3px;
-      font-weight: 600;
-    }
-
-    .prep-conc {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding-left: 14px;
-      border-left: 1.5px solid #d5e2eb;
-      min-width: 128px;
-      font-weight: 900;
-      color: var(--primary-dark);
-      font-size: 1.12rem;
       white-space: nowrap;
     }
 
-    .prep-item.selected .prep-conc {
-      border-left-color: #b4cbd9;
-    }
-
-    /* 目前泡製濃度獨立分隔線區塊 */
-    .conc-divider {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 2px dashed #cbd9e2;
-    }
-
-    .conc-banner {
-      background: var(--accent-light);
-      border: 1.5px solid #decbb4;
-      border-radius: 12px;
-      padding: 13px 18px;
+    /* 左欄：標準泡法 */
+    .prep-summary-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      box-shadow: 0 2px 6px rgba(156, 122, 84, 0.08);
-    }
-
-    .conc-banner-label {
-      font-size: 1.04rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .conc-banner-val {
-      font-size: 1.72rem;
-      font-weight: 900;
-      color: var(--accent);
-    }
-
-    /* 步驟 3：計量模式切換 + 體重 + 精細微調器 */
-    .mode-switch-box {
-      background: #f0fdf4;
-      border: 1.5px solid #bbf7d0;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .mode-switch-header {
-      display: flex;
       justify-content: space-between;
+      gap: 12px;
+    }
+
+    .prep-main-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .prep-tag-row {
+      display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 8px;
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: #166534;
+      margin-bottom: 5px;
     }
 
-    .mode-toggle-group {
+    .prep-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: inline-block;
+    }
+
+    .prep-tag.custom {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #f3d067;
+    }
+
+    .prep-diluent {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .prep-formula {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .prep-conc-side {
+      text-align: right;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+      padding-left: 14px;
+    }
+
+    .prep-conc-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .prep-conc-val {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .prep-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .toggle-prep-btn {
+      border: 1px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .prep-drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .prep-drawer.open { display: flex; }
+
+    /* 展開泡法列表：固定三欄對齊 + 右側垂直區隔線 */
+    .preset-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preset-btn {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 88px minmax(0, 1fr) 122px;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .preset-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .preset-tag-cell {
+      display: flex;
+      justify-content: center;
+    }
+    .preset-tag-cell .prep-tag {
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-formula-cell {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      min-width: 0;
+    }
+
+    .preset-conc-cell {
+      text-align: right;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+    }
+
+    .custom-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .mode-btn {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid #86efac;
-      background: #ffffff;
-      color: #166534;
-      font-size: 0.96rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
-
-    .mode-btn.active {
-      background: #15803d;
-      color: #ffffff;
-      border-color: #15803d;
-      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
-    }
-
-    .weight-box {
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 15px;
-      margin-bottom: 14px;
+    .quick-vol-row {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      transition: border-color 0.15s, background-color 0.15s;
+      gap: 5px;
     }
 
-    .weight-box.weight-required {
+    .quick-vol-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .quick-vol-btn:hover {
+      background: var(--primary-light);
+    }
+
+    .reset-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-left: auto;
+    }
+
+    .custom-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .custom-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .custom-field input {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 1rem; /* >= 16px */
+      font-weight: 800;
+    }
+
+    /* 右欄：滴數計算機 */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .weight-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-main);
+      margin-bottom: 10px;
+    }
+
+    .weight-row.required {
       background: var(--warn-bg);
       border-color: var(--warn-border);
     }
 
-    .weight-box label {
-      font-size: 1.08rem;
+    .weight-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .weight-left label {
+      font-size: 0.96rem;
       font-weight: 800;
-      color: var(--text-main);
     }
 
-    .weight-box small {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--text-sub);
-      margin-top: 2px;
-      text-wrap: pretty;
-    }
-
-    .weight-box.weight-required small {
-      color: var(--warn-text);
+    .weight-hint {
+      font-size: 0.8rem;
       font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .weight-row.required .weight-hint {
+      color: var(--warn-text);
     }
 
     .weight-input-wrap {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: #fff;
-      border: 1.5px solid #cbd2d9;
-      border-radius: 10px;
-      padding: 7px 12px;
-      width: 148px;
-      flex: 0 0 auto;
     }
 
     .weight-input-wrap input {
-      width: 100%;
-      min-width: 0;
-      border: none;
-      font-size: 1.4rem; /* >= 16px */
-      font-weight: 900;
-      color: var(--primary-dark);
+      width: 96px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
       text-align: right;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
       outline: none;
-      background: transparent;
     }
 
+    /* 建議劑量 + 一鍵帶入 + Heparin Loading */
+    .guide-strip {
+      background: var(--primary-light);
+      border: 1px solid #cddae3;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .guide-lines {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+      font-size: 0.88rem;
+    }
+
+    .guide-line-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .guide-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .guide-pill.maint {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid #b8c9d4;
+    }
+
+    .guide-val {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .heparin-loading-bar {
+      display: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #fff;
+      border: 1px solid #b8c9d4;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-dose-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-dose-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-right: 2px;
+    }
+
+    .quick-dose-btn {
+      border: 1px solid #b8c9d4;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.12s ease;
+    }
+
+    .quick-dose-btn:hover { border-color: var(--primary); }
+    .quick-dose-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* 雙向計算框（軟警黃框 / 硬警紅框） */
     .calc-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -555,370 +695,200 @@
       align-items: stretch;
     }
 
+    .swap-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
     .calc-box {
-      background: #f8fafc;
-      border: 2px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 13px 14px;
+      padding: 10px;
+      background: #fff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.15s, background-color 0.15s;
-      min-width: 0;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .calc-box.active-source {
+      border-width: 2px;
       border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 2px 10px rgba(59, 89, 106, 0.14);
     }
 
-    .calc-box.danger-border {
-      border-color: var(--danger-border) !important;
-      background: var(--danger-bg) !important;
+    .calc-box.soft-alert {
+      border-width: 2px;
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .calc-box.soft-alert input,
+    .calc-box.soft-alert .calc-unit {
+      color: var(--warn-text);
     }
 
-    .calc-box-top {
+    .calc-box.hard-alert {
+      border-width: 2px;
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .calc-box.hard-alert input,
+    .calc-box.hard-alert .calc-unit {
+      color: var(--danger-text);
+    }
+
+    .calc-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 6px;
-      margin-bottom: 4px;
     }
 
-    .calc-box-label {
-      font-size: 0.96rem;
+    .calc-label {
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--text-sub);
     }
 
     .step-badge {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--primary);
       background: var(--primary-light);
+      color: var(--primary-dark);
       padding: 2px 7px;
       border-radius: 6px;
-      white-space: nowrap;
     }
 
     .calc-box input {
       width: 100%;
-      min-width: 0;
       border: none;
       background: transparent;
-      font-size: 2rem; /* >= 16px */
+      text-align: center;
+      font-size: 2rem;
       font-weight: 900;
-      color: var(--primary-dark);
+      color: var(--text-main);
       outline: none;
-      padding: 4px 0;
-      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 0;
     }
 
-    .calc-box input::placeholder,
-    .weight-input-wrap input::placeholder {
-      color: #9aa5b1;
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
-
-    .calc-box.danger-border input {
-      color: var(--danger-text);
-    }
-
-    .calc-box-unit {
-      font-size: 1.02rem;
+    .calc-unit {
+      text-align: center;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--accent);
-      margin-top: 2px;
-      word-break: break-word;
     }
 
     .stepper-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 6px;
+      margin-top: 2px;
     }
 
     .stepper-btn {
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       background: #fff;
-      color: var(--primary-dark);
-      border-radius: 10px;
-      padding: 7px 0;
-      font-size: 1.25rem;
+      color: var(--text-main);
+      font-size: 1.08rem;
       font-weight: 900;
-      line-height: 1;
+      padding: 6px 0;
+      border-radius: 9px;
       cursor: pointer;
+    }
+    .stepper-btn:hover { background: var(--primary-light); }
+
+    .calc-meta-line {
+      margin-top: 9px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      transition: background-color 0.12s, border-color 0.12s, transform 0.08s;
-    }
-
-    .stepper-btn:hover {
-      background: var(--primary-light);
-      border-color: var(--primary);
-    }
-
-    .stepper-btn:active {
-      transform: scale(0.96);
-    }
-
-    .swap-icon {
-      font-size: 1.4rem;
-      color: var(--primary);
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      font-weight: 700;
       padding: 0 2px;
     }
 
-    .limit-alert {
-      display: none;
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.98rem;
+    /* 底部收合卡（Dopamine 速查表、臨床細節、2025-2026 修訂紀錄） */
+    details.sub-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    details.sub-card summary {
+      padding: 12px 16px;
+      font-size: 0.88rem;
       font-weight: 800;
-      line-height: 1.5;
-      text-wrap: pretty;
+      color: var(--primary-dark);
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      list-style: none;
     }
-
-    .limit-alert.info {
-      display: block;
-      background: var(--info-bg);
-      border: 1.5px solid var(--info-border);
-      color: var(--info-text);
+    details.sub-card summary::-webkit-details-marker { display: none; }
+    details.sub-card[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--primary-light);
     }
+    details.sub-card[open] .chev { transform: rotate(90deg); }
+    .chev { transition: transform 0.18s ease; color: var(--text-sub); flex: 0 0 auto; }
 
-    .limit-alert.warn {
-      display: block;
-      background: var(--warn-bg);
-      border: 1.5px solid var(--warn-border);
-      color: var(--warn-text);
-    }
-
-    .limit-alert.danger {
-      display: block;
-      background: var(--danger-bg);
-      border: 2px solid var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    /* 整齊 4 列摘要卡 */
-    .summary-card {
-      margin-top: 14px;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      border-radius: 12px;
-      padding: 15px 17px;
-      font-size: 1.02rem;
-      line-height: 1.55;
+    .sub-body {
+      padding: 13px 16px 15px;
+      font-size: 0.84rem;
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
-      gap: 7px;
-    }
-
-    .summary-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .summary-drug {
-      font-size: 1.1rem;
-      font-weight: 900;
-      color: #ffd9a0;
-    }
-
-    .summary-conc-pill {
-      background: rgba(255, 217, 160, 0.16);
-      border: 1px solid rgba(255, 217, 160, 0.45);
-      color: #ffd9a0;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      white-space: nowrap;
-    }
-
-    .summary-line {
-      color: #f0f4f8;
-      text-wrap: pretty;
-    }
-
-    .summary-line strong {
-      color: #ffd9a0;
-    }
-
-    .summary-hourly {
-      padding-top: 7px;
-      border-top: 1px solid rgba(255, 255, 255, 0.22);
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .summary-note {
-      font-size: 0.88rem;
-      color: #dbe6ee;
-      background: rgba(0, 0, 0, 0.16);
-      padding: 6px 10px;
-      border-radius: 8px;
-      text-wrap: pretty;
-    }
-
-    /* 步驟 4：實證與院內警示參數參考 */
-    .ebm-box {
-      font-size: 0.92rem;
-      line-height: 1.58;
-      color: var(--text-main);
-    }
-
-    .ebm-section-head {
-      display: block;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-
-    .ebm-range {
-      background: var(--primary-light);
-      color: #0b2234;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-
-    .ebm-range-main {
-      display: block;
-      font-weight: 800;
-      font-size: 0.88rem;
-      line-height: 1.48;
-      color: #0b2234;
-    }
-
-    .ebm-range-sub {
-      display: block;
-      font-weight: 700;
-      font-size: 0.85rem;
-      line-height: 1.48;
-      margin-top: 3px;
-      color: #163246;
-    }
-
-    .ebm-range-note {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-sub);
-      margin-top: 4px;
-      line-height: 1.42;
-    }
-
-    .ebm-limits-box {
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 10px;
-    }
-
-    .ebm-mode-row {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--primary);
-      padding-bottom: 6px;
-      margin-bottom: 6px;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .ebm-limit-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      padding: 3px 0;
-    }
-
-    .ebm-limit-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      white-space: nowrap;
-    }
-
-    .ebm-limit-val {
-      font-size: 0.94rem;
-      font-weight: 900;
-      color: var(--primary-dark);
-      white-space: nowrap;
-    }
-
-    .ebm-limit-val.hard {
-      color: var(--danger-text);
-    }
-
-    .ebm-limit-footnote {
-      margin-top: 5px;
-      padding-top: 5px;
-      border-top: 1px dotted #cbd2d9;
-      font-size: 0.76rem;
-      color: var(--text-sub);
-      line-height: 1.4;
+      gap: 9px;
+      line-height: 1.55;
     }
 
     .ebm-note {
       background: #fffbeb;
       border-left: 4px solid #d97706;
-      padding: 10px 12px;
+      padding: 8px 11px;
       border-radius: 6px;
       color: #78350f;
-      margin-bottom: 10px;
-      text-wrap: pretty;
-      word-break: normal;
-      overflow-wrap: break-word;
     }
-
-    .ebm-note-head {
-      display: block;
-      font-weight: 800;
-      margin-bottom: 3px;
-    }
+    .ebm-note-head { display: block; font-weight: 800; margin-bottom: 2px; }
 
     .ebm-displacement-box {
       background: #f0f9ff;
       border-left: 4px solid #0284c7;
-      padding: 9px 11px;
+      padding: 8px 11px;
       border-radius: 6px;
       color: #0c4a6e;
-      margin-bottom: 10px;
-      font-size: 0.84rem;
-      line-height: 1.52;
-      text-wrap: pretty;
     }
 
     .ebm-review-box {
       background: #f4f7f9;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
+      padding: 8px 11px;
       color: var(--primary-dark);
-      margin-bottom: 10px;
-      text-wrap: pretty;
+    }
+
+    .ebm-section-head {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 2px;
     }
 
     .ebm-links {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 8px;
     }
 
     .ebm-link-chip {
@@ -934,7 +904,6 @@
       font-weight: 700;
       text-decoration: none;
     }
-
     .ebm-link-chip:hover {
       background: var(--primary);
       color: #fff;
@@ -943,443 +912,60 @@
     .ebm-ref {
       font-size: 0.8rem;
       color: var(--text-sub);
-      line-height: 1.5;
-      text-wrap: pretty;
-      word-break: break-word;
-    }
-
-    /* 2025-2026 修訂與待核驗摺疊卡 */
-    .ebm-updates-card {
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .ebm-updates-card summary {
-      list-style: none;
-      padding: 13px 15px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      background: #f8fafc;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ebm-updates-card summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .ebm-updates-card[open] summary {
-      border-bottom: 1px solid var(--border);
-      background: var(--primary-light);
-    }
-
-    .summary-chevron {
-      font-size: 0.88rem;
-      transition: transform 0.2s;
-    }
-
-    .ebm-updates-card[open] .summary-chevron {
-      transform: rotate(90deg);
-    }
-
-    .updates-body {
-      padding: 13px 15px 16px;
-      font-size: 0.83rem;
-      line-height: 1.56;
-      color: var(--text-main);
     }
 
     .updates-body h3 {
       font-size: 0.9rem;
       color: var(--primary-dark);
-      margin: 12px 0 8px;
+      margin: 10px 0 6px;
     }
-
-    .updates-body h3:first-child {
-      margin-top: 0;
-    }
+    .updates-body h3:first-child { margin-top: 0; }
 
     .update-item {
       border-left: 3px solid var(--accent);
       background: #fafbfc;
       padding: 7px 10px;
       border-radius: 5px;
-      margin-bottom: 7px;
-      text-wrap: pretty;
+      margin-bottom: 6px;
     }
-
     .update-item.audit-pending {
       border-left-color: #d97706;
       background: #fffbeb;
     }
-
     .update-item.displacement-info {
       border-left-color: #0284c7;
       background: #f0f9ff;
     }
-
     .update-item a {
       color: var(--primary);
       font-weight: 700;
       text-decoration: underline;
     }
 
-    /* 底部全幅審查聲明 */
     .footer-disclaimer {
-      margin-top: 18px;
       background: #e9eff4;
       border: 1px solid #cbd9e2;
       border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.86rem;
+      padding: 10px 14px;
+      font-size: 0.8rem;
       color: var(--text-sub);
-      line-height: 1.6;
-      text-wrap: pretty;
+      line-height: 1.55;
     }
 
-    /* 中型平板／窄螢幕筆電 (860px ~ 1199px)：雙欄 左 1-2-3 / 右 4 */
-    @media (min-width: 860px) {
-      .header-inner {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-      }
-
-      header h1 {
-        font-size: 1.28rem;
-        flex: 0 0 auto;
-      }
-
-      .search-wrap {
-        max-width: 440px;
-      }
-
-      .container {
-        padding: 18px calc(22px + env(safe-area-inset-right)) 24px calc(22px + env(safe-area-inset-left));
-      }
-
-      .main-grid {
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-        gap: 18px;
-      }
-
-      .col-prep {
-        grid-column: 1;
-        grid-row: 1;
-      }
-
-      .col-calc {
-        grid-column: 1;
-        grid-row: 2;
-      }
-
-      .col-ebm {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        position: sticky;
-        top: var(--sticky-top);
-      }
-
-      .card {
-        padding: 20px;
-      }
-
-      .step-title {
-        font-size: 1.2rem;
-      }
-
-      select.drug-select {
-        font-size: 1.26rem;
-      }
-
-      .conc-banner-val {
-        font-size: 1.72rem;
-      }
-
-      .calc-box input {
-        font-size: 2.05rem;
-      }
-    }
-
-    /* 桌機三欄配置 (>= 1200px)：左 1+2 / 中 3 / 右 4 輔助參考 */
-    @media (min-width: 1200px) {
-      header {
-        padding: 11px 24px;
-      }
-
-      header h1 {
-        font-size: 1.32rem;
-      }
-
-      .container {
-        padding: 18px 24px 24px;
-      }
-
-      .main-grid {
-        grid-template-columns: minmax(0, 1.56fr) minmax(0, 1.32fr) minmax(0, 0.84fr);
-        gap: 18px;
-        align-items: start;
-      }
-
-      .col-prep,
-      .col-calc,
-      .col-ebm {
-        grid-row: 1;
-        gap: 16px;
-      }
-
-      .col-prep { grid-column: 1; }
-      .col-calc {
-        grid-column: 2;
-        position: sticky;
-        top: var(--sticky-top);
-      }
-      .col-ebm {
-        grid-column: 3;
-        position: sticky;
-        top: var(--sticky-top);
-      }
-
-      .col-prep .card,
-      .col-calc .card {
-        padding: 20px 22px;
-      }
-
-      .col-prep .step-title,
-      .col-calc .step-title {
-        font-size: 1.28rem;
-        margin-bottom: 14px;
-      }
-
-      .col-prep .step-num,
-      .col-calc .step-num {
-        width: 30px;
-        height: 30px;
-        flex: 0 0 30px;
-        font-size: 1rem;
-      }
-
-      .cat-chip {
-        padding: 7px 14px;
-        font-size: 1rem;
-      }
-
-      select.drug-select {
-        padding: 13px 16px;
-        font-size: 1.36rem;
-      }
-
-      .drug-meta {
-        font-size: 1.04rem;
-      }
-
-      .prep-list {
-        gap: 11px;
-      }
-
-      .prep-item {
-        padding: 11px 14px;
-        gap: 12px;
-      }
-
-      .prep-main {
-        font-size: 1.04rem;
-        font-weight: 800;
-        line-height: 1.38;
-      }
-
-      .prep-conc {
-        font-size: 1.12rem;
-      }
-
-      .conc-banner-label {
-        font-size: 1.08rem;
-      }
-
-      .conc-banner-val {
-        font-size: 1.84rem;
-      }
-
-      .weight-box label {
-        font-size: 1.12rem;
-      }
-
-      .weight-input-wrap input {
-        font-size: 1.48rem;
-      }
-
-      .calc-box input {
-        font-size: 2.22rem;
-      }
-
-      .calc-box-unit {
-        font-size: 1.08rem;
-      }
-
-      .limit-alert {
-        font-size: 0.96rem;
-      }
-
-      .summary-card {
-        font-size: 1.04rem;
-      }
-
-      /* 右側欄：精簡比例與深色範圍文字（不撐寬框體） */
-      .col-ebm .card {
-        padding: 14px 15px;
-      }
-
-      .col-ebm .step-title {
-        font-size: 1.02rem;
-        margin-bottom: 10px;
-        gap: 8px;
-      }
-
-      .col-ebm .step-num {
-        width: 24px;
-        height: 24px;
-        flex: 0 0 24px;
-        font-size: 0.84rem;
-      }
-
-      .col-ebm .ebm-box {
-        font-size: 0.86rem;
-        line-height: 1.56;
-      }
-
-      .col-ebm .ebm-range {
-        padding: 10px 12px;
-      }
-
-      .col-ebm .ebm-range-main {
-        font-size: 0.84rem;
-        color: #0b2234;
-      }
-
-      .col-ebm .ebm-range-sub {
-        font-size: 0.82rem;
-        color: #163246;
-      }
-
-      .col-ebm .ebm-ref {
-        font-size: 0.78rem;
-      }
-
-      .col-ebm .ebm-updates-card summary {
-        padding: 11px 13px;
-        font-size: 0.85rem;
-      }
-    }
-
-    /* 小螢幕手機調整 (確保絕不撐寬、輸入框字體維持 >= 16px) */
-    @media (max-width: 480px) {
-      .card {
-        padding: 15px 14px;
-      }
-
-      select.drug-select {
-        font-size: 1.08rem; /* 17.28px >= 16px */
-        padding: 12px 14px;
-      }
-
-      .calc-grid {
-        gap: 6px;
-      }
-
-      .calc-box {
-        padding: 10px 10px;
-      }
-
-      .calc-box input {
-        font-size: 1.55rem; /* 24.8px >= 16px */
-      }
-
-      .weight-input-wrap {
-        width: 130px;
-        padding: 6px 10px;
-      }
-
-      .prep-item {
-        padding: 10px 11px;
-        gap: 9px;
-      }
-
-      .prep-main {
-        font-size: 0.96rem;
-      }
-
-      .prep-conc {
-        min-width: 98px;
-        padding-left: 10px;
-        font-size: 0.98rem;
-      }
-
-      .dopa-info-table th {
-        width: 96px;
-        min-width: 92px;
-        font-size: 0.75rem;
-      }
-    }
-
-    /* Dopamine 步驟 3 下方收合速查表 + 放大檢視 Modal */
-    .dopamine-ref-card {
-      padding: 0 !important;
-      overflow: hidden;
-    }
-
-    .dopamine-ref-card summary {
-      list-style: none;
-      padding: 13px 16px;
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-      background: #f8fafc;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dopamine-ref-card summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .dopamine-ref-card summary .summary-chevron {
-      transition: transform 0.18s ease;
-      flex: 0 0 auto;
-    }
-
-    .dopamine-ref-card[open] summary .summary-chevron {
-      transform: rotate(90deg);
-    }
-
-    .dopa-ref-body {
-      padding: 12px 14px 14px;
-      border-top: 1px solid var(--border);
-      min-width: 0;
-    }
-
+    /* Dopamine 速查表 + Modal */
     .dopa-ref-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-
     .dopa-ref-bar span {
       font-size: 0.8rem;
       color: var(--text-sub);
       font-weight: 700;
     }
-
     .dopa-expand-btn {
       padding: 5px 11px;
       border-radius: 8px;
@@ -1391,27 +977,23 @@
       cursor: pointer;
       white-space: nowrap;
     }
-
     .dopa-expand-btn:hover {
       background: var(--primary);
       color: #fff;
     }
-
     .dopa-sheet-title {
       text-align: center;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 900;
       color: #1d3b53;
       margin: 0 0 8px 0;
     }
-
     .dopa-info-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-
     .dopa-info-table {
       width: 100%;
       border-collapse: collapse;
@@ -1420,7 +1002,6 @@
       color: #1f2933;
       background: #fff;
     }
-
     .dopa-info-table th,
     .dopa-info-table td {
       border: 1px solid #9fb3c8;
@@ -1428,7 +1009,6 @@
       vertical-align: top;
       text-align: left;
     }
-
     .dopa-info-table th {
       width: 128px;
       min-width: 112px;
@@ -1436,21 +1016,9 @@
       color: #102a43;
       font-weight: 800;
     }
-
-    .dopa-list {
-      margin: 0;
-      padding-left: 16px;
-    }
-
-    .dopa-list li {
-      margin: 2px 0;
-    }
-
-    .dopa-formula {
-      margin-top: 4px;
-      color: #b91c1c;
-      font-weight: 800;
-    }
+    .dopa-list { margin: 0; padding-left: 16px; }
+    .dopa-list li { margin: 2px 0; }
+    .dopa-formula { margin-top: 4px; color: #b91c1c; font-weight: 800; }
 
     .dopa-chart-wrap {
       width: 100%;
@@ -1462,7 +1030,6 @@
       border-radius: 8px;
       background: #fff;
     }
-
     .dopa-chart-table {
       border-collapse: separate;
       border-spacing: 0;
@@ -1471,7 +1038,6 @@
       font-variant-numeric: tabular-nums;
       text-align: center;
     }
-
     .dopa-chart-table th,
     .dopa-chart-table td {
       border-right: 1px solid #bcccdc;
@@ -1480,7 +1046,6 @@
       min-width: 44px;
       white-space: nowrap;
     }
-
     .dopa-chart-table thead th {
       position: sticky;
       top: 0;
@@ -1489,9 +1054,8 @@
       color: #102a43;
       font-weight: 800;
       line-height: 1.2;
-      padding: 5px 5px;
+      padding: 5px;
     }
-
     .dopa-chart-table thead th:first-child {
       position: sticky;
       left: 0;
@@ -1499,7 +1063,6 @@
       background: #cbd9e6;
       min-width: 60px;
     }
-
     .dopa-chart-table tbody th {
       position: sticky;
       left: 0;
@@ -1509,14 +1072,8 @@
       font-weight: 800;
       min-width: 60px;
     }
-
-    .dopa-chart-table tbody tr:nth-child(even) td {
-      background: #f5f8fb;
-    }
-
-    .dopa-chart-table tbody tr:hover td {
-      background: #e6f0f7;
-    }
+    .dopa-chart-table tbody tr:nth-child(even) td { background: #f5f8fb; }
+    .dopa-chart-table tbody tr:hover td { background: #e6f0f7; }
 
     .dopa-modal-backdrop {
       position: fixed;
@@ -1528,11 +1085,7 @@
       justify-content: center;
       padding: 16px;
     }
-
-    .dopa-modal-backdrop.open {
-      display: flex;
-    }
-
+    .dopa-modal-backdrop.open { display: flex; }
     .dopa-modal-dialog {
       background: #fff;
       border-radius: 14px;
@@ -1543,7 +1096,6 @@
       overflow: hidden;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
     }
-
     .dopa-modal-head {
       background: var(--primary-dark);
       color: #fff;
@@ -1555,7 +1107,6 @@
       font-weight: 800;
       font-size: 1rem;
     }
-
     .dopa-modal-close {
       background: rgba(255, 255, 255, 0.16);
       color: #fff;
@@ -1570,18 +1121,17 @@
       align-items: center;
       justify-content: center;
     }
+    .dopa-modal-close:hover { background: rgba(255, 255, 255, 0.28); }
+    .dopa-modal-body { padding: 16px 18px; overflow: auto; }
+    .dopa-modal-body .dopa-chart-wrap { max-height: none; }
 
-    .dopa-modal-close:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    .dopa-modal-body {
-      padding: 16px 18px;
-      overflow: auto;
-    }
-
-    .dopa-modal-body .dopa-chart-wrap {
-      max-height: none;
+    @media (max-width: 520px) {
+      .card { padding: 14px; }
+      .calc-grid { grid-template-columns: 1fr; }
+      .swap-icon { transform: rotate(90deg); padding: 2px 0; }
+      .calc-box input { font-size: 1.65rem; }
+      .preset-btn { grid-template-columns: 74px minmax(0, 1fr) 98px; gap: 6px; }
+      .dopa-info-table th { width: 96px; min-width: 92px; font-size: 0.75rem; }
     }
   </style>
 </head>
@@ -1589,88 +1139,128 @@
 
 <header id="pageHeader">
   <div class="header-inner">
-    <h1>
-      <span>ICU Pump 藥物泡法與劑量換算</span>
-      <span class="badge-ebm">2025–2026 理論濃度核對版</span>
-    </h1>
+    <h1><span>ICU Pump 藥物泡法與劑量換算</span></h1>
     <div class="search-wrap">
-      <input type="text" id="searchInput" placeholder="輸入關鍵字快篩 (如 Levophed, Bosmin, 正腎, 鎮靜...)" autocomplete="off" />
-      <button class="clear-search" id="clearSearch" type="button" aria-label="清除搜尋">✕</button>
+      <input type="text" id="searchInput" placeholder="搜尋藥名 (如 Levophed, 正腎, 鎮靜...)" autocomplete="off" />
+      <button type="button" class="clear-search" id="clearSearch" aria-label="清除搜尋">✕</button>
     </div>
   </div>
 </header>
 
 <div class="container">
   <div class="main-grid">
-    <!-- 左欄：步驟 1 + 2（主力選藥與泡法濃度） -->
-    <div class="col-prep">
-      <section class="card" aria-label="步驟 1 選擇藥物">
-        <div class="step-title"><span class="step-num">1</span>選擇藥物</div>
+
+    <!-- 左欄：選藥 + 標準泡法（預設只露 1 個，其餘收合） -->
+    <div class="col-stack">
+      <section class="card" aria-label="選擇藥物">
+        <div class="card-label"><span>1. 選擇藥物</span></div>
         <div class="cat-bar" id="catBar">
           <button type="button" class="cat-chip active" data-cat="all">全部 (15)</button>
           <button type="button" class="cat-chip" data-cat="vaso">升壓 / 強心</button>
           <button type="button" class="cat-chip" data-cat="cardiac">心律 / 擴血管</button>
-          <button type="button" class="cat-chip" data-cat="sedation">鎮靜止痛 / 肌鬆</button>
-          <button type="button" class="cat-chip" data-cat="other">利尿 / 抗凝血</button>
+          <button type="button" class="cat-chip" data-cat="sedation">鎮靜 / 肌鬆</button>
+          <button type="button" class="cat-chip" data-cat="other">利尿 / 抗凝</button>
         </div>
-        <div class="select-wrap">
+        <div class="select-row">
           <select id="drugSelect" class="drug-select" aria-label="選擇藥品"></select>
-        </div>
-        <div class="drug-meta">
-          <span id="drugGeneric"></span>
           <span class="spec-pill" id="drugSpec"></span>
         </div>
       </section>
 
-      <section class="card" aria-label="步驟 2 建議泡法與每 cc 濃度">
-        <div class="step-title"><span class="step-num">2</span>建議泡法與每 cc 濃度（點選可切換配方）</div>
-        <div class="prep-list" id="prepList"></div>
-        <div class="conc-divider">
-          <div class="conc-banner">
-            <span class="conc-banner-label">目前泡製每 cc 濃度</span>
-            <span class="conc-banner-val" id="concDisplay">20 mcg/cc</span>
+      <section class="card" aria-label="標準泡法與每 cc 濃度">
+        <div class="card-label"><span>2. 標準泡法與每 cc 濃度</span></div>
+
+        <div class="prep-summary-row">
+          <div class="prep-main-info">
+            <div class="prep-tag-row">
+              <span class="prep-tag" id="prepBadge">院內預設</span>
+              <span class="prep-diluent" id="prepDiluent"></span>
+            </div>
+            <div class="prep-formula" id="prepFormula"></div>
+          </div>
+          <div class="prep-conc-side">
+            <div class="prep-conc-label">每 cc 濃度</div>
+            <div class="prep-conc-val" id="concDisplay"></div>
+          </div>
+        </div>
+
+        <div class="prep-bottom-bar">
+          <div class="mini-tags" id="prepTags"></div>
+          <button type="button" class="toggle-prep-btn" id="togglePrepBtn">換泡法 / 自訂 ▾</button>
+        </div>
+
+        <div class="prep-drawer" id="prepDrawer">
+          <div class="preset-grid" id="presetList"></div>
+
+          <div class="custom-box">
+            <div class="quick-vol-row">
+              <span style="font-size:0.76rem;font-weight:800;color:var(--text-sub);">自訂袋量：</span>
+              <button type="button" class="quick-vol-btn" data-vol="50">50 cc (空針)</button>
+              <button type="button" class="quick-vol-btn" data-vol="100">100 cc</button>
+              <button type="button" class="quick-vol-btn" data-vol="250">250 cc</button>
+              <button type="button" class="quick-vol-btn" data-vol="500">500 cc</button>
+              <button type="button" class="reset-btn" id="resetPrepBtn">恢復預設</button>
+            </div>
+            <div class="custom-inputs">
+              <label class="custom-field">
+                <span id="customCountLabel">藥品數量 (支)</span>
+                <input type="number" id="customCount" inputmode="decimal" step="any" min="0.5" />
+              </label>
+              <label class="custom-field">
+                <span>水量 / 空針總量 (cc)</span>
+                <input type="number" id="customVol" inputmode="decimal" step="any" min="1" />
+              </label>
+            </div>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- 中欄（手機接續於 2 下方）：步驟 3（主力雙向換算） -->
-    <div class="col-calc">
-      <section class="card" aria-label="步驟 3 劑量與 Pump 滴數雙向換算">
-        <div class="step-title"><span class="step-num">3</span>劑量與 Pump 滴數雙向換算</div>
-
-        <div class="mode-switch-box" id="modeSwitchSection" style="display:none;">
-          <div class="mode-switch-header">
-            <span>⇄ 計量模式切換（本藥支援雙模式）</span>
-            <span id="modeActiveBadge">目前：固定劑量 (ASHP 標準)</span>
-          </div>
-          <div class="mode-toggle-group">
-            <button type="button" class="mode-btn active" id="modeFixedBtn" data-mode="fixed">固定劑量 (ASHP 標準)</button>
-            <button type="button" class="mode-btn" id="modeWeightBtn" data-mode="weight">依體重計量 (院內習慣)</button>
+    <!-- 右欄：體重 → 建議劑量與快點鈕 → 劑量⇄滴數 -->
+    <div class="col-stack">
+      <section class="card" aria-label="滴數計算機">
+        <div class="card-label">
+          <span>3. 滴數計算機</span>
+          <div class="mode-switch" id="modeSwitch" style="display:none;">
+            <button type="button" class="mode-btn active" id="modeFixedBtn">固定劑量</button>
+            <button type="button" class="mode-btn" id="modeWeightBtn">依體重</button>
           </div>
         </div>
 
-        <div class="weight-box" id="weightSection">
-          <div>
-            <label for="weightInput">病人實際體重 (kg)</label>
-            <small id="weightHint">⚠️ 體重依賴藥物必填</small>
+        <div class="weight-row" id="weightRow">
+          <div class="weight-left">
+            <label for="weightInput">體重</label>
+            <span class="weight-hint" id="weightHint">⚠️ 必填</span>
           </div>
           <div class="weight-input-wrap">
             <input type="number" id="weightInput" inputmode="decimal" step="any" placeholder="請輸入" />
-            <span style="font-weight:800; color:#52606d; font-size:1.04rem;">kg</span>
+            <span style="font-weight:800;color:var(--text-sub);">kg</span>
           </div>
+        </div>
+
+        <div class="guide-strip">
+          <div class="guide-lines">
+            <span class="guide-line-item">
+              <span class="guide-pill">起始</span>
+              <span class="guide-val" id="guideStart"></span>
+            </span>
+            <span class="guide-line-item">
+              <span class="guide-pill maint">維持</span>
+              <span class="guide-val" id="guideMaint"></span>
+            </span>
+          </div>
+          <div class="heparin-loading-bar" id="heparinLoadingBar"></div>
+          <div class="quick-dose-row" id="quickDoseRow"></div>
         </div>
 
         <div class="calc-grid">
           <div class="calc-box active-source" id="doseBox">
-            <div>
-              <div class="calc-box-top">
-                <span class="calc-box-label">劑量</span>
-                <span class="step-badge" id="doseStepBadge">微調 ±0.01</span>
-              </div>
-              <input type="number" id="doseInput" inputmode="decimal" step="any" placeholder="輸入劑量" aria-label="目標劑量" />
-              <div class="calc-box-unit" id="doseUnitLabel">mcg/kg/min</div>
+            <div class="calc-top">
+              <span class="calc-label">劑量</span>
+              <span class="step-badge" id="doseStepBadge">±0.01</span>
             </div>
+            <input type="number" id="doseInput" inputmode="decimal" step="any" placeholder="0" aria-label="目標劑量" />
+            <div class="calc-unit" id="doseUnitLabel">mcg/kg/min</div>
             <div class="stepper-row">
               <button type="button" class="stepper-btn" id="doseMinusBtn" aria-label="劑量減少">－</button>
               <button type="button" class="stepper-btn" id="dosePlusBtn" aria-label="劑量增加">＋</button>
@@ -1680,14 +1270,12 @@
           <div class="swap-icon" aria-hidden="true">⇄</div>
 
           <div class="calc-box" id="rateBox">
-            <div>
-              <div class="calc-box-top">
-                <span class="calc-box-label">Pump 滴數</span>
-                <span class="step-badge" id="rateStepBadge">微調 ±0.1</span>
-              </div>
-              <input type="number" id="rateInput" inputmode="decimal" step="any" placeholder="輸入滴數" aria-label="Pump 滴數" />
-              <div class="calc-box-unit">cc / hr</div>
+            <div class="calc-top">
+              <span class="calc-label">Pump 滴數</span>
+              <span class="step-badge" id="rateStepBadge">±0.1</span>
             </div>
+            <input type="number" id="rateInput" inputmode="decimal" step="any" placeholder="0" aria-label="Pump 滴數" />
+            <div class="calc-unit">cc / hr</div>
             <div class="stepper-row">
               <button type="button" class="stepper-btn" id="rateMinusBtn" aria-label="滴數減少">－</button>
               <button type="button" class="stepper-btn" id="ratePlusBtn" aria-label="滴數增加">＋</button>
@@ -1695,109 +1283,97 @@
           </div>
         </div>
 
-        <div class="limit-alert" id="limitAlert"></div>
-        <div class="summary-card" id="orderSummary"></div>
-      </section>
-
-      <details class="card dopamine-ref-card" id="dopamineRefCard" style="display:none;">
-        <summary>
-          <span>📋 DOPamine (Intropin) Infusion 滴數速查表（1,600 mcg/mL 預混袋）</span>
-          <span class="summary-chevron">▶</span>
-        </summary>
-        <div class="dopa-ref-body">
-          <div class="dopa-ref-bar">
-            <span>適用 Pre-made 400 mg/250 mL D5W（表格可左右／上下捲動）</span>
-            <button type="button" class="dopa-expand-btn" id="openDopamineModalBtn">🔍 放大看全表</button>
-          </div>
-          <div id="dopamineSheetInline"></div>
-        </div>
-      </details>
-    </div>
-
-    <!-- 右欄：步驟 4 實證與警示參考 + 更新與體積置換原則 -->
-    <div class="col-ebm">
-      <section class="card" aria-label="步驟 4 實證與院內警示參考">
-        <div class="step-title"><span class="step-num">4</span>實證與警示參考</div>
-        <div class="ebm-box">
-          <div class="ebm-range">
-            <span class="ebm-section-head">實證／本表收錄劑量範圍</span>
-            <div id="ebmRange"></div>
-          </div>
-          <div class="ebm-limits-box">
-            <div class="ebm-mode-row" id="ebmModeLabel">計量模式：必依體重計算</div>
-            <div class="ebm-limit-row">
-              <span class="ebm-limit-label">院內軟警示值*</span>
-              <span class="ebm-limit-val" id="softLimitVal"></span>
-            </div>
-            <div class="ebm-limit-row">
-              <span class="ebm-limit-label">院內硬性警示值*</span>
-              <span class="ebm-limit-val hard" id="hardLimitVal"></span>
-            </div>
-            <div class="ebm-limit-footnote">*此為本表設定警示參數，非通用治療最大劑量；未達警示值不等於已確認劑量正確。</div>
-          </div>
-          <div class="ebm-note">
-            <span class="ebm-note-head" id="ebmWarningHead">臨床注意</span>
-            <span id="ebmWarning"></span>
-          </div>
-          <div class="ebm-displacement-box">
-            <span class="ebm-section-head">濃度計算／特殊配製備註</span>
-            <span id="ebmDisplacement"></span>
-          </div>
-          <div class="ebm-review-box">
-            <span class="ebm-section-head">審查狀態</span>
-            <span id="ebmReviewStatus"></span>
-          </div>
-          <div class="ebm-links" id="ebmLinks"></div>
-          <div class="ebm-ref" id="ebmRef"></div>
+        <div class="calc-meta-line">
+          <span id="hourlyTotal">每小時總量：—</span>
+          <span id="extraShortNote"></span>
         </div>
       </section>
-
-      <details class="card ebm-updates-card">
-        <summary>
-          <span>📚 2025–2026 修訂・來源・理論濃度估算原則</span>
-          <span class="summary-chevron">▶</span>
-        </summary>
-        <div class="updates-body">
-          <h3>一、重大安全修正與架構修訂（審查日期 2026-12-03）</h3>
-          <div class="update-item"><strong>取消體重預設 60 kg・預設起始最低劑量：</strong>未輸入有效體重時不計算滴數；選藥預設帶入該藥實證起始最低劑量方便微調（如 Bosmin <code>0.05</code>、Levophed <code>0.01</code>）。</div>
-          <div class="update-item"><strong>警示參數正名與 Heparin 調整：</strong>原上限欄改稱「院內軟／硬性警示值*」；移除通用換算機自動套用 Heparin ACS 1,000 U/hr 上限，改提示依 ACS／VTE protocol 核對。</div>
-          <div class="update-item"><strong>ASHP S4S (Sep 2026) 濃度逐項校正：</strong>Norepinephrine 128、Amiodarone 1.5/3.6 改標 <code>[非ASHP]</code>；Amiodarone 1.8、Dobutamine 2000、Nicardipine 0.2 列入 ASHP 標準。</div>
-          <div class="update-item"><strong>Nimbex (SCCM 2026 NMBA in ARDS)：</strong>改採 2026/03 發布之成人 ARDS NMBA 指引（P/F &lt; 150 條件式建議），規格對照台灣核准 10 mg/5 mL。</div>
-          <div class="update-item"><strong>PGE1 (Promostan)：</strong>區分 60 mcg 仿單標準與 80/100 mcg 高於仿單通常單次量方案（須核算 2 hr ≤ 1.2 mcg/kg）。</div>
-          <div class="update-item"><strong>KDIGO、PADIS、Furosemide、ADA 校正：</strong>KDIGO 改標 2027 公開審查草案（Mar 2026，成人 FST 2C、體液過負荷 2B）；PADIS 拆分 2018 與 2025 Focused Update；Furosemide 補充 FDA 2024 pH &gt; 5.5 與速率 ≤ 4 mg/min；ADA 2026 須 24 hr 內兩次確認 ≥ 180 mg/dL 啟動。</div>
-
-          <h3>二、2024–2026 國際實證指引與官方仿單來源總表</h3>
-          <div class="update-item"><strong>1. SSC 2026：</strong>NE 第一線首選；劑量升高考慮加 Vasopressin、再不足加 Epinephrine；近端周邊短期啟動勿延誤。 <a href="https://www.survivingsepsis.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026" target="_blank" rel="noopener noreferrer">官方頁</a></div>
-          <div class="update-item"><strong>2. ASHP S4S (Sep 2026)：</strong>Adult Continuous Infusion Standards（NE 16/32/64、Epi 20/40、Dopa 1600/3200、Dobu 2000/4000、Amio 1.8、Nicar 0.1/0.2/0.5、Midaz 1/5、Fent 10/50、Cisa 2、Furo 2/10、UFH 100、Insulin 1）。 <a href="https://www.ashp.org/-/media/assets/pharmacy-practice/s4s/docs/Adult-Infusion-Standards.pdf?rev=1671fea487c14355b0b36251328a9aee" target="_blank" rel="noopener noreferrer">官方 PDF</a></div>
-          <div class="update-item"><strong>3. SCCM PADIS Focused Update 2025：</strong>機械通氣成人淺鎮靜／降譫妄優先時，條件式建議 Dexmedetomidine 優於 Propofol；BZD 用於焦慮證據不足。 <a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/focused-update-padis-guideline" target="_blank" rel="noopener noreferrer">官方頁</a></div>
-          <div class="update-item"><strong>4. SCCM NMBA in ARDS 2026：</strong>成人 ARDS、P/F &lt; 150 持續低氧及／或未達通氣目標時條件式建議 NMBA（低確定性）。 <a href="https://sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-administration-of-neuromuscular-blockade" target="_blank" rel="noopener noreferrer">官方頁</a></div>
-          <div class="update-item"><strong>5. AHA 2025 ACLS：</strong>心搏停止 VF/pVT 給藥依 ACLS；持續輸注 1→0.5 mg/min 與容器／過濾器細節依產品仿單。 <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/" target="_blank" rel="noopener noreferrer">官方頁</a></div>
-          <div class="update-item"><strong>6. AHA/ACC BP 2025 &amp; AHA/ASA AIS 2026：</strong>IVT 前 &lt; 185/110、後 24 hr &lt; 180/105；EVT 後前循環 LVO 無指徵不建議 72 hr 內常規降壓至 &lt; 140 (Class III: Harm)。 <a href="https://doi.org/10.1161/CIR.0000000000001356" target="_blank" rel="noopener noreferrer">BP 2025</a>｜<a href="https://doi.org/10.1161/STR.0000000000000513" target="_blank" rel="noopener noreferrer">AIS 2026</a></div>
-          <div class="update-item"><strong>7. ACC/AHA ACS 2025 &amp; DailyMed Aggrastat：</strong>CrCl ≤ 60 維持減半至 0.075 mcg/kg/min；GPIIb/IIIa 建議依完整指引原文複核。 <a href="https://doi.org/10.1161/CIR.0000000000001309" target="_blank" rel="noopener noreferrer">ACS 2025</a>｜<a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fe0ced75-ccbf-4d2e-bd0d-b57e60ab913f" target="_blank" rel="noopener noreferrer">DailyMed</a></div>
-          <div class="update-item"><strong>8. KDIGO 2027 Draft (Mar 2026) &amp; ESC HF 2026 &amp; FDA Furosemide 2024：</strong>成人 FST 2C、體液過負荷利尿劑 2B；pH 約 9（&lt;7 易析出），高劑量輸注 pH &gt; 5.5 且速率 ≤ 4 mg/min。 <a href="https://kdigo.org/wp-content/uploads/2026/03/KDIGO-2026-AKI-AKD-Guideline-Public-Review-Draft-Mar-2026.pdf" target="_blank" rel="noopener noreferrer">KDIGO 草案</a>｜<a href="https://doi.org/10.1093/eurheartj/ehag100" target="_blank" rel="noopener noreferrer">ESC HF</a>｜<a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/018667s048lbl.pdf" target="_blank" rel="noopener noreferrer">FDA 仿單</a></div>
-          <div class="update-item"><strong>9. ADA Standards of Care 2026：</strong>持續高血糖 ≥ 180 mg/dL 且 24 hr 內兩次確認啟動胰島素，目標 140–180 mg/dL。 <a href="https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care" target="_blank" rel="noopener noreferrer">ADA 2026</a></div>
-          <div class="update-item"><strong>10. 台灣 Promostan 仿單 PDF：</strong>成人靜脈通常每次 40–60 mcg / 500 mL（2 hr 以上），2 hr 內 ≤ 1.2 mcg/kg。 <a href="https://www.cth.org.tw/public/medi_news/fa3fe92f54b1a74d5bb73b08612d49ae.pdf" target="_blank" rel="noopener noreferrer">仿單 PDF</a></div>
-
-          <h3>三、待院內醫師／臨床藥師核驗清單</h3>
-          <div class="update-item audit-pending"><strong>所有藥物軟／硬警示值：</strong>原活頁簿設定參數未全部證實為各適應症通用最大劑量，須依本院 protocol 核准。</div>
-          <div class="update-item audit-pending"><strong>Amiodarone 1.5 / 3.6 mg/mL：</strong>屬非 ASHP 候選泡法，須確認產品仿單容器、過濾器、通路與穩定期限。</div>
-          <div class="update-item audit-pending"><strong>Promostan 80 / 100 mcg：</strong>高於仿單通常單次量，須個別核醫囑、體重、輸注時間與 2 hr 總量上限。</div>
-          <div class="update-item audit-pending"><strong>Tirofiban 12.5 mg/50 mL 規格：</strong>DailyMed 另列 12.5 mg/250 mL 預混袋，須核對本院品項標籤勿混淆。</div>
-          <div class="update-item audit-pending"><strong>Insulin Priming 體積：</strong>不採固定 20 mL 作通用值，須依實際管路材質、體積與院內流程設定。</div>
-          <div class="update-item audit-pending"><strong>Y-site、溶媒、避光、保存期限：</strong>不同廠牌、容器與管路條件可能改變相容性，須查產品仿單與 Trissel / Micromedex 逐項確認。</div>
-
-          <h3>四、理論濃度估算與特殊抽除原則（審查日期 2026-12-03）</h3>
-          <div class="update-item displacement-info"><strong>理論濃度估算公式：</strong>預裝輸液袋配方改以「藥物總量 ÷（輸液袋標示容量＋藥液加入體積）」估算理論濃度；介面顯示指定小數位（如 <code>19.6</code>、<code>31.01</code>），雙向換算使用底層未格式化精度計算。</div>
-          <div class="update-item displacement-info"><strong>Overfill 與凍晶重溶說明：</strong>市售輸液袋 Overfill 可能使實際體積與理論估算略有差異；PGE1 (Promostan) 凍晶粉劑則尚未計入重溶後的實際加入體積，須依本院重溶流程核對。</div>
-          <div class="update-item displacement-info"><strong>特殊抽除備註（僅列仿單明確要求者）：</strong>本表唯獨 <strong>Aggrastat (Tirofiban) 12.5 mg / 50 mL 濃縮液</strong> 依台灣仿單明確要求：自 250 mL N/S 或 D5W 輸液袋先抽除 50 mL，再加入整瓶 50 mL 濃縮液（最終 250 mL、50 mcg/mL）。其餘輸液袋配方不預先標示強制抽除，使用前仍須依院內藥局核准配製流程確認。</div>
-          <div class="update-item displacement-info"><strong>相關仿單與文獻：</strong><a href="https://admincp.ktgh.com.tw/Upload/Medicine/250820045421923032WMJ1P.pdf" target="_blank" rel="noopener noreferrer">Aggrastat 台灣仿單 PDF</a>｜<a href="https://www.cth.org.tw/public/medi_news/fa3fe92f54b1a74d5bb73b08612d49ae.pdf" target="_blank" rel="noopener noreferrer">Promostan 台灣仿單</a>｜<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4771080/" target="_blank" rel="noopener noreferrer">IV 容器 Overfill 與體積置換文獻 (PMC4771080)</a></div>
-        </div>
-      </details>
     </div>
+
   </div>
 
+  <!-- 底部預設收合：Dopamine 速查表 + 單藥臨床細節 + 2025-2026 修訂紀錄 -->
+  <details class="sub-card" id="dopamineRefCard" style="display:none;">
+    <summary>
+      <span>📋 DOPamine (Intropin) Infusion 滴數速查表（1,600 mcg/mL 預混袋）</span>
+      <span class="chev">▶</span>
+    </summary>
+    <div class="sub-body">
+      <div class="dopa-ref-bar">
+        <span>適用 Pre-made 400 mg/250 mL D5W（表格可左右／上下捲動）</span>
+        <button type="button" class="dopa-expand-btn" id="openDopamineModalBtn">🔍 放大看全表</button>
+      </div>
+      <div id="dopamineSheetInline"></div>
+    </div>
+  </details>
+
+  <details class="sub-card" id="clinicalDetailCard">
+    <summary>
+      <span>📋 詳細臨床注意・濃度估算・審查狀態・實證來源</span>
+      <span class="chev">▶</span>
+    </summary>
+    <div class="sub-body">
+      <div class="ebm-note">
+        <span class="ebm-note-head" id="ebmWarningHead">臨床注意</span>
+        <span id="ebmWarning"></span>
+      </div>
+      <div class="ebm-displacement-box">
+        <span class="ebm-section-head">濃度計算／特殊配製備註</span>
+        <span id="ebmDisplacement"></span>
+      </div>
+      <div class="ebm-review-box">
+        <span class="ebm-section-head">審查狀態</span>
+        <span id="ebmReviewStatus"></span>
+      </div>
+      <div class="ebm-links" id="ebmLinks"></div>
+      <div class="ebm-ref" id="ebmRef"></div>
+    </div>
+  </details>
+
+  <details class="sub-card ebm-updates-card">
+    <summary>
+      <span>📚 2025–2026 修訂紀錄・國際實證來源總表・理論濃度估算原則</span>
+      <span class="chev">▶</span>
+    </summary>
+    <div class="sub-body updates-body">
+      <h3>一、重大安全修正與架構修訂（2026-12-03／12-05 版面精簡與院內泡法對照）</h3>
+      <div class="update-item"><strong>取消體重預設 60 kg・預設起始最低劑量：</strong>未輸入有效體重時不計算滴數；選藥預設帶入該藥實證起始劑量方便微調（如 Levophed <code>0.01</code>、Bosmin <code>0.05</code>）。</div>
+      <div class="update-item"><strong>警示參數與盒色提示：</strong>採軟警示（黃框黃底）／硬性警示（紅框紅底）即時標示；警示參數不等同於所有適應症通用最大劑量，仍須核對醫囑與院內 protocol。</div>
+      <div class="update-item"><strong>ASHP S4S (Sep 2026) 濃度逐項校正：</strong>Norepinephrine 128、Amiodarone 1.5/3.6 改標 <code>[非ASHP]</code>；Amiodarone 1.8、Dobutamine 2000、Nicardipine 0.2 列入 ASHP 標準。</div>
+      <div class="update-item"><strong>Nimbex (SCCM 2026 NMBA in ARDS)：</strong>改採 2026/03 發布之成人 ARDS NMBA 指引（P/F &lt; 150 條件式建議），規格對照本院實際核准品項 <code>10 mg / 5 mL</code>。</div>
+      <div class="update-item"><strong>PGE1 (Promostan)：</strong>區分 60 mcg 仿單標準與 80/100 mcg 高於仿單通常單次量方案（須核算 2 hr ≤ 1.2 mcg/kg）。</div>
+      <div class="update-item"><strong>KDIGO、PADIS、Furosemide、ADA 校正：</strong>KDIGO 改標 2027 公開審查草案（Mar 2026，成人 FST 2C、體液過負荷 2B）；PADIS 拆分 2018 與 2025 Focused Update；Furosemide 補充 FDA 2024 pH &gt; 5.5 與速率 ≤ 4 mg/min；ADA 2026 須 24 hr 內兩次確認 ≥ 180 mg/dL 啟動。</div>
+
+      <h3>二、2024–2026 國際實證指引與官方仿單來源總表</h3>
+      <div class="update-item"><strong>1. SSC 2026：</strong>NE 第一線首選；劑量升高考慮加 Vasopressin、再不足加 Epinephrine；近端周邊短期啟動勿延誤。 <a href="https://www.survivingsepsis.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026" target="_blank" rel="noopener noreferrer">官方頁</a></div>
+      <div class="update-item"><strong>2. ASHP S4S (Sep 2026)：</strong>Adult Continuous Infusion Standards（NE 16/32/64、Epi 20/40、Dopa 1600/3200、Dobu 2000/4000、Amio 1.8、Nicar 0.1/0.2/0.5、Midaz 1/5、Fent 10/50、Cisa 2、Furo 2/10、UFH 100、Insulin 1）。 <a href="https://www.ashp.org/-/media/assets/pharmacy-practice/s4s/docs/Adult-Infusion-Standards.pdf?rev=1671fea487c14355b0b36251328a9aee" target="_blank" rel="noopener noreferrer">官方 PDF</a></div>
+      <div class="update-item"><strong>3. SCCM PADIS Focused Update 2025：</strong>機械通氣成人淺鎮靜／降譫妄優先時，條件式建議 Dexmedetomidine 優於 Propofol；BZD 用於焦慮證據不足。 <a href="https://www.sccm.org/clinical-resources/guidelines/guidelines/focused-update-padis-guideline" target="_blank" rel="noopener noreferrer">官方頁</a></div>
+      <div class="update-item"><strong>4. SCCM NMBA in ARDS 2026：</strong>成人 ARDS、P/F &lt; 150 持續低氧及／或未達通氣目標時條件式建議 NMBA（低確定性）。 <a href="https://sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-administration-of-neuromuscular-blockade" target="_blank" rel="noopener noreferrer">官方頁</a></div>
+      <div class="update-item"><strong>5. AHA 2025 ACLS：</strong>心搏停止 VF/pVT 給藥依 ACLS；持續輸注 1→0.5 mg/min 與容器／過濾器細節依產品仿單。 <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/" target="_blank" rel="noopener noreferrer">官方頁</a></div>
+      <div class="update-item"><strong>6. AHA/ACC BP 2025 &amp; AHA/ASA AIS 2026：</strong>IVT 前 &lt; 185/110、後 24 hr &lt; 180/105；EVT 後前循環 LVO 無指徵不建議 72 hr 內常規降壓至 &lt; 140 (Class III: Harm)。 <a href="https://doi.org/10.1161/CIR.0000000000001356" target="_blank" rel="noopener noreferrer">BP 2025</a>｜<a href="https://doi.org/10.1161/STR.0000000000000513" target="_blank" rel="noopener noreferrer">AIS 2026</a></div>
+      <div class="update-item"><strong>7. ACC/AHA ACS 2025 &amp; DailyMed Aggrastat：</strong>CrCl ≤ 60 維持減半至 0.075 mcg/kg/min；GPIIb/IIIa 建議依完整指引原文複核。 <a href="https://doi.org/10.1161/CIR.0000000000001309" target="_blank" rel="noopener noreferrer">ACS 2025</a>｜<a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fe0ced75-ccbf-4d2e-bd0d-b57e60ab913f" target="_blank" rel="noopener noreferrer">DailyMed</a></div>
+      <div class="update-item"><strong>8. KDIGO 2027 Draft (Mar 2026) &amp; ESC HF 2026 &amp; FDA Furosemide 2024：</strong>成人 FST 2C、體液過負荷利尿劑 2B；pH 約 9（&lt;7 易析出），高劑量輸注 pH &gt; 5.5 且速率 ≤ 4 mg/min。 <a href="https://kdigo.org/wp-content/uploads/2026/03/KDIGO-2026-AKI-AKD-Guideline-Public-Review-Draft-Mar-2026.pdf" target="_blank" rel="noopener noreferrer">KDIGO 草案</a>｜<a href="https://doi.org/10.1093/eurheartj/ehag100" target="_blank" rel="noopener noreferrer">ESC HF</a>｜<a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/018667s048lbl.pdf" target="_blank" rel="noopener noreferrer">FDA 仿單</a></div>
+      <div class="update-item"><strong>9. ADA Standards of Care 2026：</strong>持續高血糖 ≥ 180 mg/dL 且 24 hr 內兩次確認啟動胰島素，目標 140–180 mg/dL。 <a href="https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care" target="_blank" rel="noopener noreferrer">ADA 2026</a></div>
+      <div class="update-item"><strong>10. 台灣 Promostan 仿單 PDF：</strong>成人靜脈通常每次 40–60 mcg / 500 mL（2 hr 以上），2 hr 內 ≤ 1.2 mcg/kg。 <a href="https://www.cth.org.tw/public/medi_news/fa3fe92f54b1a74d5bb73b08612d49ae.pdf" target="_blank" rel="noopener noreferrer">仿單 PDF</a></div>
+
+      <h3>三、待院內醫師／臨床藥師核驗清單</h3>
+      <div class="update-item audit-pending"><strong>所有藥物軟／硬警示值：</strong>原活頁簿設定參數未全部證實為各適應症通用最大劑量，須依本院 protocol 核准。</div>
+      <div class="update-item audit-pending"><strong>Amiodarone 1.5 / 3.6 mg/mL：</strong>屬非 ASHP 候選泡法，須確認產品仿單容器、過濾器、通路與穩定期限。</div>
+      <div class="update-item audit-pending"><strong>Promostan 80 / 100 mcg：</strong>高於仿單通常單次量，須個別核醫囑、體重、輸注時間與 2 hr 總量上限。</div>
+      <div class="update-item audit-pending"><strong>Tirofiban 12.5 mg/50 mL 規格：</strong>DailyMed 另列 12.5 mg/250 mL 預混袋，須核對本院品項標籤勿混淆。</div>
+      <div class="update-item audit-pending"><strong>Insulin Priming 體積：</strong>不採固定 20 mL 作通用值，須依實際管路材質、體積與院內流程設定。</div>
+      <div class="update-item audit-pending"><strong>Y-site、溶媒、避光、保存期限：</strong>不同廠牌、容器與管路條件可能改變相容性，須查產品仿單與 Trissel / Micromedex 逐項確認。</div>
+
+      <h3>四、理論濃度估算與特殊抽除原則</h3>
+      <div class="update-item displacement-info"><strong>理論濃度估算公式：</strong>預裝輸液袋配方以「藥物總量 ÷（輸液袋標示容量＋藥液加入體積）」估算理論濃度（自訂 50 mL 以下空針自動以總量計算）；雙向換算使用底層未格式化精度計算。</div>
+      <div class="update-item displacement-info"><strong>Overfill 與凍晶粉劑說明：</strong>市售輸液袋 Overfill 可能使實際體積與理論估算略有差異；PGE1 (Promostan) 凍晶粉劑尚未計入重溶後的實際加入體積，須依本院流程核對。</div>
+      <div class="update-item displacement-info"><strong>特殊抽除備註：</strong><strong>Aggrastat (Tirofiban) 12.5 mg / 50 mL 濃縮液</strong> 依台灣仿單須自 250 mL N/S 或 D5W 輸液袋先抽除 50 mL（剩 200 mL），再加入整瓶 50 mL 濃縮液（最終 250 mL、50 mcg/mL）。</div>
+      <div class="update-item displacement-info"><strong>相關仿單與文獻：</strong><a href="https://admincp.ktgh.com.tw/Upload/Medicine/250820045421923032WMJ1P.pdf" target="_blank" rel="noopener noreferrer">Aggrastat 台灣仿單 PDF</a>｜<a href="https://www.cth.org.tw/public/medi_news/fa3fe92f54b1a74d5bb73b08612d49ae.pdf" target="_blank" rel="noopener noreferrer">Promostan 台灣仿單</a>｜<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4771080/" target="_blank" rel="noopener noreferrer">IV 容器 Overfill 與體積置換文獻 (PMC4771080)</a></div>
+    </div>
+  </details>
+
   <footer class="footer-disclaimer">
-    *本表「院內軟／硬警示值」是原活頁簿所設定的警示參數，不等同於國際指引、仿單或所有適應症通用的最大劑量。藥物濃度標準、治療劑量、適應症、相容性、穩定期限與輸注通路須分別核對。使用前需由本院 ICU 醫師／臨床藥師依現行藥品規格、院內 protocol 與幫浦藥庫驗證；本表不是可直接取代醫囑的給藥指示。審查日期：2026-12-03。
+    ※ 本表軟／硬警示值為院內設定參考參數，非通用治療最大劑量；藥物濃度標準、相容性、穩定期限與輸注通路須由醫師／藥師依院內 protocol 與醫囑核對，本工具不可直接取代醫囑。
   </footer>
 </div>
 
@@ -1822,24 +1398,22 @@ const URLS = {
   PROMOSTAN: "https://www.cth.org.tw/public/medi_news/fa3fe92f54b1a74d5bb73b08612d49ae.pdf",
   PADIS: "https://www.sccm.org/clinical-resources/guidelines/guidelines/focused-update-padis-guideline",
   NMBA: "https://sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-administration-of-neuromuscular-blockade",
-  KDIGO_HOME: "https://kdigo.org/guidelines/acute-kidney-injury/",
   KDIGO_DRAFT: "https://kdigo.org/wp-content/uploads/2026/03/KDIGO-2026-AKI-AKD-Guideline-Public-Review-Draft-Mar-2026.pdf",
   FDA_LASIX: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/018667s048lbl.pdf",
   ACS: "https://doi.org/10.1161/CIR.0000000000001309",
   DAILYMED_AGG: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fe0ced75-ccbf-4d2e-bd0d-b57e60ab913f",
   AGGRASTAT_TW: "https://admincp.ktgh.com.tw/Upload/Medicine/250820045421923032WMJ1P.pdf",
-  ADA: "https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care",
-  OVERFILL_PMC: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4771080/"
+  ADA: "https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care"
 };
 
 const DRUGS = [
   {
     id: "levophed",
     name: "Levophed (Norepinephrine)",
-    generic: "正腎上腺素｜成人敗血性休克第一線升壓劑（以 base 計）",
     keywords: "正腎 升壓 首選 norepinephrine noradrenaline levophed",
     category: "vaso",
     spec: "4 mg / 4 mL (以 base 計)",
+    unitLabel: "支", unitDose: 4000, unitVol: 4, dispUnit: "mg", dispFactor: 1000,
     weightMode: "weight",
     doseUnit: "mcg/kg/min",
     concUnit: "mcg/cc",
@@ -1847,29 +1421,36 @@ const DRUGS = [
     doseStep: 0.01,
     softMax: 0.25,
     hardMax: 3,
-    rangeLines: {
-      main: "起始 0.01–0.05；維持 0.05–0.5 mcg/kg/min",
-      sub: "（達 0.25–0.5 建議加 Vasopressin；上限約 1–3）"
-    },
+    startText: "0.01–0.05 mcg/kg/min",
+    maintText: "0.05–0.5 (上限約 1–3)",
+    quickDoses: [
+      { label: "0.01", value: 0.01 },
+      { label: "0.05", value: 0.05 },
+      { label: "0.1", value: 0.1 },
+      { label: "0.25", value: 0.25 }
+    ],
+    tags: ["N/S 需避光", "休克首選"],
     preps: [
       {
+        tag: "院內預設",
         type: "院內常用泡法（理論濃度依本配方估算）",
-        badgeKind: "neutral",
-        label: "4 支（16 mg，16 mL）＋500 mL",
-        conc: 31.007751937984494,
+        label: "4 支 (16 mg) ＋ 500 mL",
+        count: 4, vol: 500, mode: "add",
+        conc: 16000 / 516,
         concText: "31.01",
         diluent: "優先 D5W（用 N/S 須避光）",
-        warning: "SSC 2026：Norepinephrine 為成人敗血性休克第一線升壓劑；NE 劑量逐步升高時建議考慮加 Vasopressin；NE + Vasopressin 後 MAP 仍不足可考慮加 Epinephrine。指南未把 0.25–0.5 mcg/kg/min 定為所有病人的固定加藥門檻；該範圍若保留，應標註為臨床/院內參考。近端周邊靜脈可作短期起始以免延誤，後續通路依病況與院內規範。",
+        warning: "SSC 2026：Norepinephrine 為成人敗血性休克第一線升壓劑；NE 劑量逐步升高時建議考慮加 Vasopressin；NE + Vasopressin 後 MAP 仍不足可考慮加 Epinephrine。近端周邊靜脈可作短期起始以免延誤，後續通路依病況與院內規範。",
         displacement: "理論濃度約 31.01 mcg/mL（16,000 mcg ÷ 516 mL）。",
         ref: "來源：SSC 2026; ASHP S4S, Sep 2026; 產品仿單",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對；Noradrenaline/norepinephrine 製劑規格與鹽基仍依院內產品確認",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       },
       {
+        tag: "ASHP 16mcg",
         type: "ASHP 16 mcg/mL 參考濃度（本配方約 15.75 mcg/mL）",
-        badgeKind: "ashp",
-        label: "2 支（8 mg，8 mL）＋500 mL",
-        conc: 15.748031496062993,
+        label: "2 支 (8 mg) ＋ 500 mL",
+        count: 2, vol: 500, mode: "add",
+        conc: 8000 / 508,
         concText: "15.75",
         diluent: "優先 D5W（用 N/S 須避光）",
         warning: "ASHP S4S 成人低濃度標準之一，適用初始或周邊短期過渡輸注；注意與 Bosmin 16 mcg/cc 院內泡法區隔。",
@@ -1879,10 +1460,11 @@ const DRUGS = [
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       },
       {
+        tag: "限水高濃",
         type: "院內限水高濃度方案 [非ASHP]",
-        badgeKind: "warn",
-        label: "8 支（32 mg，32 mL）＋250 mL",
-        conc: 113.47517730496453,
+        label: "8 支 (32 mg) ＋ 250 mL",
+        count: 8, vol: 250, mode: "add",
+        conc: 32000 / 282,
         concText: "113.48",
         diluent: "優先 D5W（用 N/S 須避光）",
         warning: "128 mcg/mL 不在 ASHP 2026/09 成人連續輸注標準濃度（16、32、64 mcg/mL）內；本列保留為院內特殊高濃度候選方案，須由藥師確認實際製劑鹽基換算、CVC 使用、幫浦庫及雙人核對流程。",
@@ -1896,10 +1478,10 @@ const DRUGS = [
   {
     id: "bosmin",
     name: "Bosmin (Epinephrine)",
-    generic: "腎上腺素｜第三線附加升壓劑",
     keywords: "腎上腺素 bosmin epinephrine 升壓",
     category: "vaso",
     spec: "1 mg / 1 mL",
+    unitLabel: "支", unitDose: 1000, unitVol: 1, dispUnit: "mg", dispFactor: 1000,
     weightMode: "weight",
     doseUnit: "mcg/kg/min",
     concUnit: "mcg/cc",
@@ -1907,31 +1489,38 @@ const DRUGS = [
     doseStep: 0.01,
     softMax: 0.5,
     hardMax: 2,
-    rangeLines: {
-      main: "起始 0.05–0.1；臨床常用 0.05–0.5 mcg/kg/min",
-      sub: "（FDA 仿單敗血性休克最高 2 mcg/kg/min）"
-    },
+    startText: "0.01–0.05 mcg/kg/min",
+    maintText: "0.05–0.5 (仿單最高 2)",
+    quickDoses: [
+      { label: "0.05", value: 0.05 },
+      { label: "0.1", value: 0.1 },
+      { label: "0.2", value: 0.2 },
+      { label: "0.5", value: 0.5 }
+    ],
+    tags: ["監測心律與乳酸"],
     preps: [
       {
+        tag: "院內預設",
         type: "ASHP 20 mcg/mL 參考濃度（本配方約 19.6 mcg/mL）",
-        badgeKind: "ashp",
-        label: "10 支（10 mg，10 mL）＋500 mL",
-        conc: 19.607843137254903,
+        label: "10 支 (10 mg) ＋ 500 mL",
+        count: 10, vol: 500, mode: "add",
+        conc: 10000 / 510,
         concText: "19.6",
-        diluent: "D5W 或 N/S",
+        diluent: "N/S 或 D5W",
         warning: "SSC 2026 建議作為 Norepinephrine + Vasopressin 後之第三線附加升壓劑（或無 Vasopressin 時替代）；密切監測頻脈、心律不整與暫時性乳酸上升。",
-        displacement: "理論濃度約 19.6 mcg/mL（10,000 mcg ÷ 510 mL）；表格顯示至小數第 1 位，換算使用儲存數值。",
+        displacement: "理論濃度約 19.6 mcg/mL（10,000 mcg ÷ 510 mL）。",
         ref: "來源：SSC 2026; U.S. FDA 仿單; ASHP S4S 2025/2026",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對；實際起始/滴定劑量依適應症",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       },
       {
+        tag: "限水 100cc",
         type: "院內泡法（非精確 ASHP 40 mcg/mL）",
-        badgeKind: "warn",
-        label: "4 支（4 mg，4 mL）＋100 mL",
-        conc: 38.46153846153846,
+        label: "4 支 (4 mg) ＋ 100 mL",
+        count: 4, vol: 100, mode: "add",
+        conc: 4000 / 104,
         concText: "38.46",
-        diluent: "D5W 或 N/S",
+        diluent: "N/S 或 D5W",
         warning: "ASHP S4S 標準限水濃度（特意與 Levophed 16/32 mcg/cc 錯開以防給藥混淆），建議由 CVC 輸注。",
         displacement: "理論濃度約 38.46 mcg/mL（4,000 mcg ÷ 104 mL）。",
         ref: "來源：SSC 2026; ASHP S4S 2025/2026",
@@ -1939,12 +1528,13 @@ const DRUGS = [
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       },
       {
+        tag: "250cc 慣用",
         type: "台灣院內慣用泡法 [非ASHP]",
-        badgeKind: "warn",
-        label: "4 支（4 mg，4 mL）＋250 mL",
-        conc: 15.748031496062993,
+        label: "4 支 (4 mg) ＋ 250 mL",
+        count: 4, vol: 250, mode: "add",
+        conc: 4000 / 254,
         concText: "15.75",
-        diluent: "D5W 或 N/S",
+        diluent: "N/S 或 D5W",
         warning: "台灣部分醫院慣用泡法（非 ASHP S4S 標準）；因與 Levophed 16 mcg/cc 濃度相同，須加強管路標示防混淆。",
         displacement: "理論濃度約 15.75 mcg/mL（4,000 mcg ÷ 254 mL）。",
         ref: "來源：SSC 2026; 臨床實務",
@@ -1952,14 +1542,15 @@ const DRUGS = [
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       },
       {
+        tag: "空針高濃",
         type: "Syringe Pump 高濃度 [非ASHP]",
-        badgeKind: "warn",
-        label: "5 支（5 mg，5 mL）＋稀釋液定容至 50 mL 空針",
+        label: "5 支 (5 mg) ＋ 45 mL（50 mL 空針）",
+        count: 5, vol: 50, mode: "fixed",
         conc: 100,
         concText: "100",
-        diluent: "D5W 或 N/S",
+        diluent: "N/S 或 D5W",
         warning: "50 mL 微量注射幫浦高濃度院內泡法（非 ASHP 標準），務必經 CVC 輸注並使用精準幫浦。",
-        displacement: "5 mg/50 mL 空針定容，濃度 100 mcg/mL。此列為 Syringe Pump 配方，不是預裝輸液袋直接加入方案；需核對注射器、管路及幫浦設定。",
+        displacement: "5 mg / 50 mL 空針總量，濃度 100 mcg/mL；需核對注射器、管路及幫浦設定。",
         ref: "來源：SSC 2026; 臨床實務",
         reviewStatus: "ASHP S4S 2026 未列此濃度；院內泡法、產品仿單與穩定性待確認",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
@@ -1969,10 +1560,10 @@ const DRUGS = [
   {
     id: "dopamine",
     name: "Dopamine",
-    generic: "多巴胺｜升壓 / 強心劑（敗血性休克非首選）",
     keywords: "多巴胺 dopamine 升壓 強心",
     category: "vaso",
     spec: "200 mg / 5 mL",
+    unitLabel: "支", unitDose: 200000, unitVol: 5, dispUnit: "mg", dispFactor: 1000,
     weightMode: "weight",
     doseUnit: "mcg/kg/min",
     concUnit: "mcg/cc",
@@ -1980,32 +1571,38 @@ const DRUGS = [
     doseStep: 0.5,
     softMax: 15,
     hardMax: 20,
-    rangeLines: {
-      main: "起始 2–5；常用 5–20 mcg/kg/min",
-      sub: "（< 5 無腎保護實證；一般建議上限 20）"
-    },
+    startText: "2–5 mcg/kg/min",
+    maintText: "5–20 (<5 無腎保護實證)",
+    quickDoses: [
+      { label: "2", value: 2 },
+      { label: "5", value: 5 },
+      { label: "10", value: 10 },
+      { label: "15", value: 15 }
+    ],
+    tags: ["休克非首選", "附速查表"],
     preps: [
       {
+        tag: "院內預設",
         type: "ASHP 1.6 mg/mL 參考濃度",
-        badgeKind: "ashp",
-        label: "4 支（800 mg，20 mL）＋500 mL",
-        altLabel: "若使用 400 mg/250 mL 預混品，另依預混品標示設定",
-        conc: 1538.4615384615386,
+        label: "4 支 (800 mg) ＋ 500 mL",
+        count: 4, vol: 500, mode: "add",
+        conc: 800000 / 520,
         concText: "1,538.46",
-        diluent: "D5W 或 N/S",
-        warning: "SSC 2026 建議成人敗血性休克第一線使用 Norepinephrine，而非 Dopamine；這是敗血性休克適應症的選擇，不代表 Dopamine 在所有臨床情境一律禁用。低劑量 Dopamine 不應用於腎臟保護。",
+        diluent: "N/S 或 D5W",
+        warning: "SSC 2026 建議成人敗血性休克第一線使用 Norepinephrine，而非 Dopamine；低劑量 Dopamine 不應用於腎臟保護。若使用 400 mg/250 mL 預混袋（1,600 mcg/mL），可展開下方速查表。",
         displacement: "理論濃度約 1.538 mg/mL（800 mg ÷ 520 mL），換算欄單位為 mcg/mL。",
         ref: "來源：SSC 2026; KDIGO AKI/AKD draft; ASHP S4S, Sep 2026; 產品仿單",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對；敗血性休克成人第一線升壓劑為 norepinephrine",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       },
       {
+        tag: "限水高濃",
         type: "院內限水高濃度方案 [非ASHP]",
-        badgeKind: "warn",
-        label: "8 支（1,600 mg，40 mL）＋500 mL",
-        conc: 2962.962962962963,
+        label: "8 支 (1,600 mg) ＋ 500 mL",
+        count: 8, vol: 500, mode: "add",
+        conc: 1600000 / 540,
         concText: "2,962.96",
-        diluent: "D5W 或 N/S",
+        diluent: "N/S 或 D5W",
         warning: "ASHP S4S 限水高濃度（3.2 mg/cc），建議經 CVC 輸注；未抽除 40 mL 稀釋液會造成 7.4% 濃度誤差。",
         displacement: "理論濃度約 2.963 mg/mL（1,600 mg ÷ 540 mL），換算欄單位為 mcg/mL。",
         ref: "來源：SSC 2026; ASHP S4S 2025/2026",
@@ -2017,10 +1614,10 @@ const DRUGS = [
   {
     id: "dobutamine",
     name: "Dobutamine",
-    generic: "多巴酚丁胺｜純強心劑 (Inotrope)",
     keywords: "多巴酚丁胺 dobutamine 強心",
     category: "vaso",
     spec: "250 mg / 5 mL",
+    unitLabel: "支", unitDose: 250, unitVol: 5, dispUnit: "mg", dispFactor: 1,
     weightMode: "weight",
     doseUnit: "mcg/kg/min",
     concUnit: "mg/cc",
@@ -2028,35 +1625,42 @@ const DRUGS = [
     doseStep: 0.5,
     softMax: 15,
     hardMax: 20,
-    rangeLines: {
-      main: "純強心劑量 2–20 mcg/kg/min",
-      sub: "（一般最大上限 20 mcg/kg/min）"
-    },
+    startText: "2–2.5 mcg/kg/min",
+    maintText: "2–20 mcg/kg/min",
+    quickDoses: [
+      { label: "2", value: 2 },
+      { label: "5", value: 5 },
+      { label: "10", value: 10 },
+      { label: "15", value: 15 }
+    ],
+    tags: ["純強心", "注意低血壓"],
     preps: [
       {
-        type: "ASHP 4 mg/mL 參考濃度",
-        badgeKind: "ashp",
-        label: "4 支（1,000 mg，20 mL）＋250 mL",
-        conc: 3.7037037037037037,
-        concText: "3.70",
-        diluent: "D5W 或 N/S",
-        warning: "ASHP S4S 成人單一標準濃度（4 mg/cc）。SSC 2026 用於補液且 MAP 達標仍持續低灌流者；ESC 2026 限心因性休克短期橋接，具 β2 擴張易低血壓常須併 Norepinephrine。",
-        displacement: "理論濃度約 3.704 mg/mL（1,000 mg ÷ 270 mL）。",
-        ref: "來源：SSC 2026; ESC HF 2026; ASHP S4S 2025/2026",
-        reviewStatus: "ASHP S4S 2026 標準濃度已核對；依適應症及血流動力學滴定",
+        tag: "院內預設",
+        type: "ASHP 2 mg/mL 參考濃度",
+        label: "4 支 (1,000 mg) ＋ 500 mL",
+        count: 4, vol: 500, mode: "add",
+        conc: 1000 / 520,
+        concText: "1.92",
+        diluent: "N/S 或 D5W",
+        warning: "ASHP 2026/09 成人連續輸注標準包含 Dobutamine 2,000 與 4,000 mcg/mL。SSC 2026 用於補液且 MAP 達標仍持續低灌流者；ESC 2026 限心因性休克短期橋接，具 β2 擴張易低血壓常須併 Norepinephrine。",
+        displacement: "理論濃度約 1.923 mg/mL（1,000 mg ÷ 520 mL）。",
+        ref: "來源：ASHP S4S, Sep 2026; SSC 2026; ESC HF 2026",
+        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Dobutamine 2、4 mg/mL",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       },
       {
-        type: "ASHP 2 mg/mL 參考濃度",
-        badgeKind: "ashp",
-        label: "4 支（1,000 mg，20 mL）＋500 mL",
-        conc: 1.9230769230769231,
-        concText: "1.92",
-        diluent: "D5W 或 N/S",
-        warning: "ASHP 2026/09 成人連續輸注標準包含 Dobutamine 2000 與 4000 mcg/mL；本列 2000 mcg/mL 應列為 ASHP 標準濃度，不應標成非 ASHP。適應症、劑量與滴定仍須依病人血流動力學及院內方案。",
-        displacement: "理論濃度約 1.923 mg/mL（1,000 mg ÷ 520 mL）。",
-        ref: "來源：ASHP S4S, Sep 2026; SSC 2026; ESC HF 2026",
-        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Dobutamine 2、4 mg/mL（表內 2 mg/mL）",
+        tag: "ASHP 4mg",
+        type: "ASHP 4 mg/mL 參考濃度",
+        label: "4 支 (1,000 mg) ＋ 250 mL",
+        count: 4, vol: 250, mode: "add",
+        conc: 1000 / 270,
+        concText: "3.70",
+        diluent: "N/S 或 D5W",
+        warning: "ASHP S4S 成人高濃度標準（4 mg/cc）；適應症、劑量與滴定依病人血流動力學及院內方案。",
+        displacement: "理論濃度約 3.704 mg/mL（1,000 mg ÷ 270 mL）。",
+        ref: "來源：SSC 2026; ESC HF 2026; ASHP S4S 2025/2026",
+        reviewStatus: "ASHP S4S 2026 標準濃度已核對；依適應症及血流動力學滴定",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "SSC 2026", url: URLS.SSC }]
       }
     ]
@@ -2064,10 +1668,10 @@ const DRUGS = [
   {
     id: "amiodarone",
     name: "Amiodarone (Cordarone)",
-    generic: "抗心律不整藥（固定劑量，不需體重）",
     keywords: "心律 cordarone amiodarone 抗心律不整",
     category: "cardiac",
     spec: "150 mg / 3 mL",
+    unitLabel: "支", unitDose: 150, unitVol: 3, dispUnit: "mg", dispFactor: 1,
     weightMode: "fixed",
     doseUnit: "mg/min",
     concUnit: "mg/cc",
@@ -2075,45 +1679,51 @@ const DRUGS = [
     doseStep: 0.1,
     softMax: 1,
     hardMax: 1,
-    rangeLines: {
-      main: "慢速負荷前 6 hr：1 mg/min → 後 18 hr：0.5 mg/min",
-      sub: "（24 hr 總量 ≤ 2.2 g）"
-    },
+    startText: "前 6 hr：1 mg/min",
+    maintText: "後 18 hr：0.5 mg/min (24hr ≤2.2g)",
+    quickDoses: [
+      { label: "前 6hr: 1", value: 1 },
+      { label: "後 18hr: 0.5", value: 0.5 }
+    ],
+    tags: ["非 PVC 容器", "24hr ≤2.2g"],
     preps: [
       {
-        type: "院內低濃度泡法 [非ASHP]",
-        badgeKind: "warn",
-        label: "3 支（450 mg，9 mL）＋300 mL D5W",
-        conc: 1.4563106796116505,
-        concText: "1.46",
-        diluent: "限用 D5W（非 PVC 容器）",
-        warning: "1.5 mg/mL 不屬 ASHP 2026/09 成人連續輸注標準；保留為院內可能使用的低濃度泡法，須依實際容器、稀釋液、穩定性與院內規範確認。ASHP 標準濃度為 1.8 mg/mL。",
-        displacement: "理論濃度約 1.456 mg/mL（450 mg ÷ 309 mL）。",
-        ref: "來源：ASHP S4S, Sep 2026; AHA ACLS 2025; amiodarone 注射劑仿單",
-        reviewStatus: "本列 1.5 mg/mL 非 ASHP S4S 2026 標準（ASHP 為 1.8 mg/mL）；需確認院內產品與安定性",
-        links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "AHA ACLS 2025", url: URLS.ACLS }]
-      },
-      {
+        tag: "院內預設",
         type: "ASHP 1.8 mg/mL 參考濃度（本配方約 1.74 mg/mL）",
-        badgeKind: "ashp",
-        label: "6 支（900 mg，18 mL）＋500 mL D5W",
-        conc: 1.7374517374517375,
+        label: "6 支 (900 mg) ＋ 500 mL",
+        count: 6, vol: 500, mode: "add",
+        conc: 900 / 518,
         concText: "1.74",
         diluent: "限用 D5W（非 PVC 容器）",
-        warning: "ASHP 2026/09 成人連續輸注標準列出的 Amiodarone 濃度為 1.8 mg/mL，計量單位 mg/min；本列 1.8 mg/mL 為 ASHP 標準。ACLS 心搏停止給藥與持續輸注維持方案需分開引用，不可把所有劑量都歸因於 ACLS。",
+        warning: "ASHP 2026/09 成人連續輸注標準為 1.8 mg/mL，計量單位 mg/min。ACLS 心搏停止給藥與持續輸注維持方案需分開引用，容器／過濾器細節依產品仿單。",
         displacement: "理論濃度約 1.737 mg/mL（900 mg ÷ 518 mL）。",
         ref: "來源：ASHP S4S, Sep 2026; AHA ACLS 2025; FDA/產品仿單",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對：Amiodarone 1.8 mg/mL",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "AHA ACLS 2025", url: URLS.ACLS }]
       },
       {
+        tag: "低濃度",
+        type: "院內低濃度泡法 [非ASHP]",
+        label: "3 支 (450 mg) ＋ 300 mL",
+        count: 3, vol: 300, mode: "add",
+        conc: 450 / 309,
+        concText: "1.46",
+        diluent: "限用 D5W（非 PVC 容器）",
+        warning: "1.5 mg/mL 不屬 ASHP 2026/09 成人連續輸注標準；保留為院內可能使用的低濃度泡法，須依實際容器、稀釋液與穩定性確認。",
+        displacement: "理論濃度約 1.456 mg/mL（450 mg ÷ 309 mL）。",
+        ref: "來源：ASHP S4S, Sep 2026; AHA ACLS 2025; amiodarone 注射劑仿單",
+        reviewStatus: "本列 1.5 mg/mL 非 ASHP S4S 2026 標準（ASHP 為 1.8 mg/mL）；需確認院內產品與安定性",
+        links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "AHA ACLS 2025", url: URLS.ACLS }]
+      },
+      {
+        tag: "高濃度",
         type: "院內高濃度泡法 [非ASHP]",
-        badgeKind: "warn",
-        label: "6 支（900 mg，18 mL）＋250 mL D5W",
-        conc: 3.3582089552238807,
+        label: "6 支 (900 mg) ＋ 250 mL",
+        count: 6, vol: 250, mode: "add",
+        conc: 900 / 268,
         concText: "3.36",
         diluent: "限用 D5W（非 PVC 容器）",
-        warning: "3.6 mg/mL 不屬 ASHP 2026/09 成人連續輸注標準；本列應標示院內高濃度方案，不可標為 ASHP。須另核對實際產品仿單對輸注途徑、容器材質、過濾器、輸注時間及靜脈刺激的限制；未完成藥師確認前不得作為標準泡法。",
+        warning: "3.6 mg/mL 不屬 ASHP 2026/09 成人連續輸注標準；須核對實際產品仿單對輸注途徑（CVC）、容器材質、過濾器及靜脈刺激的限制。",
         displacement: "理論濃度約 3.358 mg/mL（900 mg ÷ 268 mL）。",
         ref: "來源：ASHP S4S, Sep 2026; FDA/產品仿單",
         reviewStatus: "本列 3.6 mg/mL 非 ASHP S4S 2026 標準；高濃度通路、安定性及院內核准待藥師確認",
@@ -2124,10 +1734,10 @@ const DRUGS = [
   {
     id: "nicardipine",
     name: "Nicardipine (Perdipine)",
-    generic: "鈣離子通道阻斷降壓劑（固定劑量，不需體重）",
     keywords: "降壓 perdipine nicardipine 擴血管",
     category: "cardiac",
     spec: "10 mg / 10 mL",
+    unitLabel: "支", unitDose: 10, unitVol: 10, dispUnit: "mg", dispFactor: 1,
     weightMode: "fixed",
     doseUnit: "mg/hr",
     concUnit: "mg/cc",
@@ -2135,48 +1745,56 @@ const DRUGS = [
     doseStep: 0.5,
     softMax: 12.5,
     hardMax: 15,
-    rangeLines: {
-      main: "起始 5 mg/hr，每 5–15 min 調升 2.5 mg/hr",
-      sub: "（最大 15 mg/hr；達標後降至約 3 mg/hr）"
-    },
+    startText: "5 mg/hr",
+    maintText: "每 5–15 分調升 2.5 (達標約 3；最高 15)",
+    quickDoses: [
+      { label: "5", value: 5 },
+      { label: "3", value: 3 },
+      { label: "7.5", value: 7.5 },
+      { label: "10", value: 10 }
+    ],
+    tags: ["每 5–15 分調升 2.5"],
     preps: [
       {
+        tag: "院內泡法",
         type: "院內泡法（理論濃度約 0.091 mg/mL）",
-        badgeKind: "neutral",
-        label: "5 支（50 mg，50 mL）＋500 mL",
-        conc: 0.090909090909090912,
+        label: "5 支 (50 mg) ＋ 500 mL",
+        count: 5, vol: 500, mode: "add",
+        conc: 50 / 550,
         concText: "0.091",
         diluent: "N/S 或 D5W",
-        warning: "Nicardipine 5–15 mg/hr 的起始/滴定/最高輸注速率應依產品仿單與院內流程，不應僅標成 AHA/ACC 指引的「首選劑量」。AIS：IVT 前 SBP <185、DBP <110 mmHg；IVT 後至少 24 小時 <180/105 mmHg。成功 EVT 後前循環 LVO 病人，若無其他血壓管理指徵，不建議前 72 小時常規將 SBP 強制降至 <140 mmHg（Class III: Harm）。",
+        warning: "AIS：IVT 前 SBP <185、DBP <110 mmHg；IVT 後至少 24 小時 <180/105 mmHg。成功 EVT 後前循環 LVO 病人，若無其他血壓管理指徵，不建議前 72 小時常規將 SBP 強制降至 <140 mmHg（Class III: Harm）。",
         displacement: "理論濃度約 0.0909 mg/mL（50 mg ÷ 550 mL）。",
         ref: "來源：AHA/ACC BP 2025; AHA/ASA AIS 2026; ASHP S4S, Sep 2026; 產品仿單",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對：Nicardipine 0.1 mg/mL",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "AIS 2026", url: URLS.AIS }, { label: "BP 2025", url: URLS.BP }]
       },
       {
-        type: "院內泡法（理論濃度約 0.333 mg/mL）",
-        badgeKind: "neutral",
-        label: "5 支（50 mg，50 mL）＋100 mL",
-        conc: 0.33333333333333331,
-        concText: "0.333",
-        diluent: "N/S 或 D5W",
-        warning: "ASHP 2026/09 成人連續輸注標準列出 Nicardipine 0.1、0.2、0.5 mg/mL。0.5 mg/mL 是標準濃度之一，但是否限定 CVC、輸注通路與共管限制應依產品仿單及本院管路政策核對；ASHP 濃度表本身不等於通路限制。",
-        displacement: "理論濃度約 0.3333 mg/mL（50 mg ÷ 150 mL）。",
-        ref: "來源：ASHP S4S, Sep 2026; 產品仿單",
-        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Nicardipine 0.5 mg/mL；中央/周邊通路依仿單及院內規範",
-        links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "AIS 2026", url: URLS.AIS }, { label: "BP 2025", url: URLS.BP }]
-      },
-      {
+        tag: "ASHP 0.2",
         type: "ASHP 0.2 mg/mL 參考濃度（本配方約 0.167 mg/mL）",
-        badgeKind: "ashp",
-        label: "5 支（50 mg，50 mL）＋250 mL",
-        conc: 0.16666666666666666,
+        label: "5 支 (50 mg) ＋ 250 mL",
+        count: 5, vol: 250, mode: "add",
+        conc: 50 / 300,
         concText: "0.167",
         diluent: "N/S 或 D5W",
-        warning: "ASHP 2026/09 成人連續輸注標準列出 Nicardipine 0.1、0.2、0.5 mg/mL；本列 0.2 mg/mL 列為 ASHP 標準。是否可經周邊靜脈輸注、注射部位更換頻率及共管相容性，仍須依產品仿單與院內政策確認。",
+        warning: "ASHP 2026/09 成人連續輸注標準列出 Nicardipine 0.1、0.2、0.5 mg/mL；是否可經周邊靜脈輸注、注射部位更換頻率及共管相容性，仍須依產品仿單與院內政策確認。",
         displacement: "理論濃度約 0.1667 mg/mL（50 mg ÷ 300 mL）。",
         ref: "來源：ASHP S4S, Sep 2026; AHA/ACC BP 2025; AHA/ASA AIS 2026; 產品仿單",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對：Nicardipine 0.2 mg/mL",
+        links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "AIS 2026", url: URLS.AIS }, { label: "BP 2025", url: URLS.BP }]
+      },
+      {
+        tag: "高濃度",
+        type: "院內泡法（理論濃度約 0.333 mg/mL）",
+        label: "5 支 (50 mg) ＋ 100 mL",
+        count: 5, vol: 100, mode: "add",
+        conc: 50 / 150,
+        concText: "0.333",
+        diluent: "N/S 或 D5W",
+        warning: "ASHP 2026/09 標準包含 0.5 mg/mL，是否限定 CVC、輸注通路與共管限制應依產品仿單及本院管路政策核對。",
+        displacement: "理論濃度約 0.3333 mg/mL（50 mg ÷ 150 mL）。",
+        ref: "來源：ASHP S4S, Sep 2026; 產品仿單",
+        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Nicardipine 0.5 mg/mL；中央/周邊通路依仿單及院內規範",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "AIS 2026", url: URLS.AIS }, { label: "BP 2025", url: URLS.BP }]
       }
     ]
@@ -2184,10 +1802,10 @@ const DRUGS = [
   {
     id: "isoket",
     name: "Isoket (Isosorbide dinitrate)",
-    generic: "硝酸鹽類血管擴張劑（固定劑量，不需體重）",
     keywords: "擴血管 硝酸鹽 isoket isosorbide 肺水腫",
     category: "cardiac",
     spec: "10 mg / 10 mL",
+    unitLabel: "支", unitDose: 10, unitVol: 10, dispUnit: "mg", dispFactor: 1,
     weightMode: "fixed",
     doseUnit: "mg/hr",
     concUnit: "mg/cc",
@@ -2195,32 +1813,52 @@ const DRUGS = [
     doseStep: 0.5,
     softMax: 10,
     hardMax: 20,
-    rangeLines: {
-      main: "台灣仿單 2–7 mg/hr",
-      sub: "（一般上限 10 mg/hr；重症特殊個案可達 20 mg/hr）"
-    },
+    startText: "2 mg/hr",
+    maintText: "2–7 mg/hr (上限 10；特殊 20)",
+    quickDoses: [
+      { label: "2", value: 2 },
+      { label: "5", value: 5 },
+      { label: "10", value: 10 }
+    ],
+    tags: ["注意低血壓", "核對 PVC 吸附"],
     preps: [
       {
+        tag: "院內預設",
+        type: "院內常用 100 mL 濃縮泡法 [非ASHP]",
+        label: "2 支 (20 mg) ＋ 80 mL",
+        count: 2, vol: 100, mode: "fixed",
+        conc: 0.2,
+        concText: "0.2",
+        diluent: "N/S 或 D5W",
+        warning: "Isosorbide dinitrate 的泡法濃度及給藥速率須以本院實際 Isoket 仿單與院內流程核對；PVC 吸附與共管相容性須有產品/相容性資料支持。",
+        displacement: "2 支 (20 mg，20 mL) ＋ 80 mL 稀釋液 ＝ 100 mL，濃度 0.2 mg/mL。",
+        ref: "來源：ESC HF 2026; 台灣現行 Isoket 仿單待核對",
+        reviewStatus: "未列入 ASHP S4S 2026；Isosorbide dinitrate 濃度/泡法須依本院現行產品仿單確認",
+        links: [{ label: "ESC HF 2026", url: URLS.ESC }]
+      },
+      {
+        tag: "常規加袋",
         type: "單位常規濃縮泡法 [非ASHP]",
-        badgeKind: "warn",
-        label: "2 支（20 mg，20 mL）＋100 mL",
-        conc: 0.16666666666666666,
+        label: "2 支 (20 mg) ＋ 100 mL",
+        count: 2, vol: 100, mode: "add",
+        conc: 20 / 120,
         concText: "0.167",
         diluent: "N/S 或 D5W",
-        warning: "Isosorbide dinitrate 的泡法濃度及給藥速率須以本院實際 Isoket 仿單與院內流程核對。ESC 2026 心衰指引可作急性心衰處置背景來源，但不能替代特定台灣製劑的配製、管路相容性及劑量仿單；PVC 吸附與共管相容性須有產品/相容性資料支持。",
+        warning: "直接打入 100 mL 輸液袋，總量約 120 mL；PVC 吸附與共管相容性依本院現行仿單與藥師資料確認。",
         displacement: "理論濃度約 0.1667 mg/mL（20 mg ÷ 120 mL）。",
         ref: "來源：ESC HF 2026; 台灣現行 Isoket 仿單待核對",
         reviewStatus: "未列入 ASHP S4S 2026；Isosorbide dinitrate 濃度/泡法須依本院現行產品仿單確認",
         links: [{ label: "ESC HF 2026", url: URLS.ESC }]
       },
       {
+        tag: "低濃度",
         type: "大容量低濃度泡法 [非ASHP]",
-        badgeKind: "warn",
-        label: "5 支（50 mg，50 mL）＋500 mL",
-        conc: 0.090909090909090912,
+        label: "5 支 (50 mg) ＋ 500 mL",
+        count: 5, vol: 500, mode: "add",
+        conc: 50 / 550,
         concText: "0.091",
         diluent: "N/S 或 D5W",
-        warning: "低濃度大容量泡法；劑量、輸注速率與 PVC/PE 管路相容性須依本院實際產品仿單及藥師相容性資料確認。不可將 ESC 心衰臨床建議當作配製穩定性或管路相容性的證據。",
+        warning: "低濃度大容量泡法；劑量、輸注速率與 PVC/PE 管路相容性須依本院實際產品仿單及藥師相容性資料確認。",
         displacement: "理論濃度約 0.0909 mg/mL（50 mg ÷ 550 mL）。",
         ref: "來源：ESC HF 2026; 台灣現行 Isoket 仿單及藥師資料待核對",
         reviewStatus: "未列入 ASHP S4S 2026；產品規格、適應症與院內泡法待確認",
@@ -2231,10 +1869,10 @@ const DRUGS = [
   {
     id: "pge1",
     name: "PGE1 (Promostan / Alprostadil)",
-    generic: "前列腺素 E1｜成人末梢血管擴張劑（TFDA 成人靜脈仿單）",
     keywords: "前列腺素 pge1 promostan alprostadil 血管擴張",
     category: "cardiac",
     spec: "20 mcg / vial (凍晶粉劑)",
+    unitLabel: "瓶", unitDose: 20, unitVol: 0, dispUnit: "mcg", dispFactor: 1,
     weightMode: "weight",
     doseUnit: "mcg/kg/min",
     concUnit: "mcg/cc",
@@ -2242,48 +1880,55 @@ const DRUGS = [
     doseStep: 0.001,
     softMax: 0.01,
     hardMax: 0.01,
-    rangeLines: {
-      main: "成人靜脈 5–10 ng/kg/min = 0.005–0.01 mcg/kg/min",
-      sub: "（2 hr 內總量 ≤ 1.2 mcg/kg）"
-    },
+    startText: "0.005 mcg/kg/min (5 ng)",
+    maintText: "0.005–0.01 (2hr ≤1.2 mcg/kg)",
+    quickDoses: [
+      { label: "0.005", value: 0.005 },
+      { label: "0.008", value: 0.008 },
+      { label: "0.01", value: 0.01 }
+    ],
+    tags: ["凍晶粉劑", "2hr ≤1.2 mcg/kg"],
     preps: [
       {
-        type: "高於仿單通常單次量之院內方案 [待確認]",
-        badgeKind: "warn",
-        label: "4 瓶（80 mcg）依仿單重溶後，加入 500 mL N/S",
+        tag: "院內預設",
+        type: "高於仿單通常單次量之院內方案",
+        label: "4 瓶 (80 mcg) ＋ 500 mL",
+        count: 4, vol: 500, mode: "fixed",
         conc: 0.16,
         concText: "0.16",
         diluent: "N/S 或 D5W",
-        warning: "台灣 Promostan 可取得仿單列成人靜脈通常每次 40–60 mcg 加入 500 mL、輸注 2 小時以上；本列 80 mcg 高於通常單次量，不可稱為仿單標準泡法。是否可用須依醫囑、病人體重及每公斤 2 小時總量上限 1.2 mcg 核算，並經院內藥師確認。",
-        displacement: "估算值約 0.16 mcg/mL，尚未計入凍晶粉劑重溶後的實際加入體積；需依本院重溶流程修正。",
+        warning: "凍晶粉劑須先用少量 N/S 溶解（重溶）後再加入輸液袋。台灣 Promostan 仿單列成人靜脈通常每次 40–60 mcg / 500 mL、輸注 2 小時以上；80 mcg 高於通常單次量，須依醫囑、體重及 2 小時總量上限 1.2 mcg/kg 核算。",
+        displacement: "估算值約 0.16 mcg/mL（80 mcg ÷ 500 mL），尚未計入凍晶粉劑重溶後的實際加入體積。",
         ref: "來源：Promostan 仿單；院內現行仿單待核對",
-        reviewStatus: "80 mcg/500 mL 高於台灣 Promostan 仿單通常單次 40–60 mcg；僅可依個別醫囑/藥師審核，不作通用標準",
+        reviewStatus: "80 mcg/500 mL 高於台灣 Promostan 仿單通常單次 40–60 mcg；僅可依個別醫囑/藥師審核",
         links: [{ label: "Promostan 仿單 PDF", url: URLS.PROMOSTAN }]
       },
       {
+        tag: "仿單標準",
         type: "仿單通常單次量上緣（60 mcg）",
-        badgeKind: "ashp",
-        label: "3 瓶（60 mcg）依仿單重溶後，加入 500 mL N/S",
+        label: "3 瓶 (60 mcg) ＋ 500 mL",
+        count: 3, vol: 500, mode: "fixed",
         conc: 0.12,
         concText: "0.12",
         diluent: "N/S 或 D5W",
-        warning: "台灣 Promostan 可取得仿單列成人靜脈通常每次 40–60 mcg 加入 500 mL 輸液，靜脈滴注 2 小時以上；每公斤 2 小時內不超過 1.2 mcg。須核對本院現行包裝仿單及實際輸液配方。",
-        displacement: "估算值約 0.12 mcg/mL，尚未計入凍晶粉劑重溶後的實際加入體積；需依本院重溶流程修正。",
+        warning: "凍晶粉劑須依仿單先溶解後加入 500 mL 輸液，靜脈滴注 2 小時以上；每公斤 2 小時內不超過 1.2 mcg。",
+        displacement: "估算值約 0.12 mcg/mL（60 mcg ÷ 500 mL），尚未計入凍晶重溶加入體積。",
         ref: "來源：Promostan 仿單；院內現行仿單待核對",
-        reviewStatus: "60 mcg/500 mL 落在台灣 Promostan 仿單通常單次 40–60 mcg 範圍；需以本院現行仿單確認",
+        reviewStatus: "60 mcg/500 mL 落在台灣 Promostan 仿單通常單次 40–60 mcg 範圍",
         links: [{ label: "Promostan 仿單 PDF", url: URLS.PROMOSTAN }]
       },
       {
-        type: "高於仿單通常單次量之院內方案 [待確認]",
-        badgeKind: "warn",
-        label: "5 瓶（100 mcg）依仿單重溶後，加入 500 mL N/S",
+        tag: "100mcg",
+        type: "高於仿單通常單次量之院內方案",
+        label: "5 瓶 (100 mcg) ＋ 500 mL",
+        count: 5, vol: 500, mode: "fixed",
         conc: 0.2,
         concText: "0.20",
         diluent: "N/S 或 D5W",
-        warning: "100 mcg/500 mL 高於仿單通常單次量 40–60 mcg，屬需個別評估的院內特殊方案，不應當作一般標準。須依病人體重核算每公斤 2 小時總量 ≤1.2 mcg，並由醫師／藥師核准；不能僅憑總量直接判定所有成人均過量。",
-        displacement: "估算值約 0.20 mcg/mL，尚未計入凍晶粉劑重溶後的實際加入體積；需依本院重溶流程修正。",
+        warning: "100 mcg/500 mL 高於仿單通常單次量 40–60 mcg，須依病人體重核算每公斤 2 小時總量 ≤1.2 mcg，並由醫師／藥師核准。",
+        displacement: "估算值約 0.20 mcg/mL（100 mcg ÷ 500 mL），尚未計入凍晶重溶加入體積。",
         ref: "來源：Promostan 仿單；院內現行仿單待核對",
-        reviewStatus: "100 mcg/500 mL 高於台灣 Promostan 仿單通常單次 40–60 mcg；須核算體重與 2 小時總量並經醫師/藥師審核",
+        reviewStatus: "100 mcg/500 mL 高於台灣 Promostan 仿單通常單次 40–60 mcg；須核算體重與 2 小時總量",
         links: [{ label: "Promostan 仿單 PDF", url: URLS.PROMOSTAN }]
       }
     ]
@@ -2291,10 +1936,10 @@ const DRUGS = [
   {
     id: "dormicum",
     name: "Dormicum (Midazolam)",
-    generic: "BZD 類鎮靜劑（支援固定劑量 / 依體重切換）",
     keywords: "鎮靜 dormicum midazolam bzd",
     category: "sedation",
     spec: "15 mg / 3 mL (5 mg/mL)",
+    unitLabel: "支", unitDose: 15, unitVol: 3, dispUnit: "mg", dispFactor: 1,
     weightMode: "toggle",
     concUnit: "mg/cc",
     fixedConfig: {
@@ -2302,59 +1947,63 @@ const DRUGS = [
       startDose: 1,
       doseStep: 0.1,
       softMax: 5,
-      hardMax: 10
+      hardMax: 10,
+      startText: "1–2 mg/hr",
+      maintText: "1–5 mg/hr",
+      quickDoses: [{ label: "1", value: 1 }, { label: "2", value: 2 }, { label: "5", value: 5 }]
     },
     weightConfig: {
       doseUnit: "mg/kg/hr",
       startDose: 0.02,
       doseStep: 0.01,
       softMax: 0.1,
-      hardMax: 0.2
+      hardMax: 0.2,
+      startText: "0.02–0.05 mg/kg/hr",
+      maintText: "0.02–0.1 mg/kg/hr",
+      quickDoses: [{ label: "0.02", value: 0.02 }, { label: "0.05", value: 0.05 }, { label: "0.1", value: 0.1 }]
     },
-    rangeLines: {
-      main: "固定劑量參考 1–5 mg/hr（院內警示 5/10）",
-      sub: "依體重參考 0.02–0.1 mg/kg/hr（警示 0.1/0.2）",
-      note: "※ ASHP S4S 提供標準濃度／單位，非治療劑量範圍。"
-    },
+    tags: ["空針幫浦", "依 RASS 調整"],
     preps: [
       {
+        tag: "院內預設",
         type: "單位常規 Syringe Pump [非ASHP]",
-        badgeKind: "warn",
-        label: "6 支（90 mg，18 mL）＋32 mL 稀釋液，定容至 50 mL 空針",
+        label: "6 支 (90 mg) ＋ 32 mL（50 mL 空針）",
+        count: 6, vol: 50, mode: "fixed",
         conc: 1.8,
         concText: "1.8",
         diluent: "N/S 或 D5W",
-        warning: "SCCM PADIS 2025 Focused Update：對接受機械通氣的成人 ICU 病人，若淺鎮靜及／或降低譫妄風險是優先目標，條件式建議 Dexmedetomidine 優於 Propofol（中等確定性）。該更新對 ICU 焦慮使用 benzodiazepines 的證據不足，未提出建議；若引用避免常規 benzodiazepine 鎮靜，須另註明 2018 PADIS 原始建議，不可誤標為 2025 新建議。",
-        displacement: "90 mg/50 mL 空針定容，濃度 1.8 mg/mL。1.8 mg/mL 非 ASHP S4S 2026 Midazolam 標準濃度；PADIS 2025 建議須依適用情境描述。",
+        warning: "SCCM PADIS 2025 Focused Update：對接受機械通氣的成人 ICU 病人，若淺鎮靜及／或降低譫妄風險是優先目標，條件式建議 Dexmedetomidine 優於 Propofol（中等確定性）。BZD 依臨床情境與 2018 PADIS 原則使用。",
+        displacement: "6 支 18 mL ＋ 32 mL N/S ＝ 50 mL 空針，濃度 1.8 mg/mL（非 ASHP S4S 標準濃度）。",
         ref: "來源：SCCM PADIS Focused Update 2025; ASHP S4S, Sep 2026; 產品仿單",
         reviewStatus: "1.8 mg/mL 非 ASHP S4S 2026 Midazolam 標準濃度；PADIS 2025 的建議需按適用情境描述",
         links: [{ label: "SCCM PADIS 2025", url: URLS.PADIS }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
       },
       {
+        tag: "ASHP 1mg",
         type: "ASHP S4S 標準 (1 mg/mL)",
-        badgeKind: "ashp",
-        label: "3 支（45 mg，9 mL）＋36 mL 稀釋液，定容至 45 mL 空針",
-        altLabel: "或 50 mg/10 mL＋40 mL 稀釋液，定容至 50 mL 空針",
+        label: "3 支 (45 mg) ＋ 36 mL（45 mL 空針）",
+        count: 3, vol: 45, mode: "fixed",
         conc: 1,
         concText: "1",
         diluent: "N/S 或 D5W",
-        warning: "Midazolam 1 mg/mL 為 ASHP 2026/09 成人連續輸注標準之一，計量單位 mg/hour。每日 SAT、淺鎮靜目標及鎮靜藥選擇應依病人情境與院內 ICU protocol；不要把 2025 Focused Update 未明確重申的內容列為 2025 新建議。",
-        displacement: "45 mg/45 mL 或 50 mg/50 mL 空針定容，均為 1 mg/mL；此濃度符合 ASHP S4S 2026 Midazolam 參考標準。用藥策略依病人情境與院內 ICU protocol。",
+        warning: "Midazolam 1 mg/mL 為 ASHP 2026/09 成人連續輸注標準之一，計量單位 mg/hour；亦可採 50 mg/10 mL ＋ 40 mL 補至 50 mL 空針。",
+        displacement: "45 mg / 45 mL 或 50 mg / 50 mL 空針，均為 1 mg/mL；符合 ASHP S4S 2026 標準。",
         ref: "來源：ASHP S4S, Sep 2026; SCCM PADIS Focused Update 2025",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對：Midazolam 1 mg/mL",
         links: [{ label: "SCCM PADIS 2025", url: URLS.PADIS }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
       },
       {
+        tag: "原液 5mg",
         type: "ASHP S4S 高濃度原液 (5 mg/mL)",
-        badgeKind: "ashp",
-        label: "10 支（150 mg）原液 30 mL，置入適當注射器",
+        label: "10 支 (150 mg) 原液 30 mL 空針",
+        count: 10, vol: 30, mode: "fixed",
         conc: 5,
         concText: "5",
         diluent: "不需稀釋",
-        warning: "Midazolam 5 mg/mL 為 ASHP 2026/09 成人連續輸注標準之一；此為高濃度標準化選項，不代表所有病人均適合使用原液。須核對院內採用的注射器、輸注幫浦藥庫、管路及劑量滴定規範。",
-        displacement: "150 mg/30 mL 原液，濃度 5 mg/mL；符合 ASHP S4S 2026 Midazolam 高濃度參考標準。原液使用流程依院內產品/幫浦規範。",
+        warning: "Midazolam 5 mg/mL 為 ASHP 2026/09 成人連續輸注標準之一；須核對院內採用的注射器、輸注幫浦藥庫、管路及劑量滴定規範。",
+        displacement: "150 mg / 30 mL 原液，濃度 5 mg/mL；符合 ASHP S4S 2026 高濃度參考標準。",
         ref: "來源：ASHP S4S, Sep 2026; 產品仿單",
-        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Midazolam 5 mg/mL；原液使用流程依院內產品/幫浦規範",
+        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Midazolam 5 mg/mL；原液使用流程依院內規範",
         links: [{ label: "SCCM PADIS 2025", url: URLS.PADIS }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
       }
     ]
@@ -2362,10 +2011,10 @@ const DRUGS = [
   {
     id: "fentanyl",
     name: "Fentanyl",
-    generic: "強效類鴉片止痛藥（支援固定劑量 / 依體重切換）",
     keywords: "止痛 鎮痛 類鴉片 fentanyl",
     category: "sedation",
-    spec: "0.1 mg (100 mcg) / 2 mL (或 0.5mg/10mL)",
+    spec: "0.1 mg (100 mcg) / 2 mL",
+    unitLabel: "支", unitDose: 100, unitVol: 2, dispUnit: "mcg", dispFactor: 1,
     weightMode: "toggle",
     concUnit: "mcg/cc",
     fixedConfig: {
@@ -2373,42 +2022,61 @@ const DRUGS = [
       startDose: 25,
       doseStep: 1,
       softMax: 200,
-      hardMax: 500
+      hardMax: 500,
+      startText: "20–50 mcg/hr (Keep 2 cc/hr)",
+      maintText: "25–100 mcg/hr",
+      quickDoses: [{ label: "25", value: 25 }, { label: "20 (2cc/h)", value: 20 }, { label: "50", value: 50 }, { label: "100", value: 100 }]
     },
     weightConfig: {
       doseUnit: "mcg/kg/hr",
       startDose: 0.7,
       doseStep: 0.1,
       softMax: 3,
-      hardMax: 10
+      hardMax: 10,
+      startText: "0.7–1 mcg/kg/hr",
+      maintText: "0.7–2 mcg/kg/hr",
+      quickDoses: [{ label: "0.7", value: 0.7 }, { label: "1", value: 1 }, { label: "2", value: 2 }]
     },
-    rangeLines: {
-      main: "固定劑量參考 25–100 mcg/hr（軟警示 200）",
-      sub: "依體重參考 0.7–2 mcg/kg/hr（警示 3–10）"
-    },
+    tags: ["止痛優先", "依 CPOT/BPS 調整"],
     preps: [
       {
-        type: "院內泡法（理論濃度約 8.33 mcg/mL）",
-        badgeKind: "neutral",
-        label: "10 支（1,000 mcg，20 mL）＋100 mL",
-        conc: 8.3333333333333339,
-        concText: "8.33",
+        tag: "院內預設",
+        type: "ASHP 10 mcg/mL 標準泡法",
+        label: "10 支 (1,000 mcg) ＋ 80 mL",
+        count: 10, vol: 100, mode: "fixed",
+        conc: 10,
+        concText: "10",
         diluent: "N/S 或 D5W",
         warning: "SCCM PADIS 2025 強調止痛優先 (Analgesia-first)，依 CPOT/BPS 疼痛評分滴定並鼓勵多模式止痛；ASHP S4S 優先採固定劑量 mcg/hr（本頁支援切換 mcg/kg/hr）。",
-        displacement: "理論濃度約 8.33 mcg/mL（1,000 mcg ÷ 120 mL）。",
+        displacement: "10 支 (1,000 mcg，20 mL) ＋ 80 mL N/S ＝ 100 mL，濃度 10 mcg/mL（符合 ASHP S4S 10 mcg/mL 標準；Keep 2 cc/hr = 20 mcg/hr）。",
         ref: "來源：SCCM PADIS 2025 Focused Update; ASHP S4S 2025/2026",
-        reviewStatus: "ASHP S4S 2026 標準濃度為 Fentanyl 10 mcg/mL；本配方理論估算約 8.33 mcg/mL",
+        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Fentanyl 10 mcg/mL",
         links: [{ label: "SCCM PADIS 2025", url: URLS.PADIS }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
       },
       {
+        tag: "加袋 100cc",
+        type: "院內加袋泡法（理論濃度約 8.33 mcg/mL）",
+        label: "10 支 (1,000 mcg) ＋ 100 mL",
+        count: 10, vol: 100, mode: "add",
+        conc: 1000 / 120,
+        concText: "8.33",
+        diluent: "N/S 或 D5W",
+        warning: "10 支 (20 mL) 直接打入 100 mL 袋子，總體積 120 mL，理論濃度約 8.33 mcg/mL。",
+        displacement: "理論濃度約 8.33 mcg/mL（1,000 mcg ÷ 120 mL）。",
+        ref: "來源：SCCM PADIS 2025 Focused Update; ASHP S4S 2025/2026",
+        reviewStatus: "ASHP S4S 2026 標準濃度為 10 mcg/mL；直接打入 100 mL 袋理論估算約 8.33 mcg/mL",
+        links: [{ label: "SCCM PADIS 2025", url: URLS.PADIS }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
+      },
+      {
+        tag: "原液 50mcg",
         type: "ASHP S4S 限水原液 (50 mcg/mL)",
-        badgeKind: "ashp",
-        label: "2,500 mcg 原液 50 mL，置入適當注射器（依實際安瓿規格取用）",
+        label: "25 支 (2,500 mcg) 原液 50 mL 空針",
+        count: 25, vol: 50, mode: "fixed",
         conc: 50,
         concText: "50",
         diluent: "不需稀釋",
         warning: "ASHP S4S 限水純原液（50 mcg/cc）；長期高劑量輸注易產生耐受性、脂肪蓄積、腸蠕動減慢與延遲脫離呼吸器。",
-        displacement: "2,500 mcg/50 mL 原液，濃度 50 mcg/mL；符合 ASHP S4S 2026 Fentanyl 限水原液參考標準。核對實際安瓿規格與抽取量。",
+        displacement: "2,500 mcg / 50 mL 原液，濃度 50 mcg/mL；符合 ASHP S4S 2026 限水原液參考標準（亦可依 0.5 mg/10 mL 安瓿取 5 支）。",
         ref: "來源：SCCM PADIS 2025; ASHP S4S 2025/2026",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對：Fentanyl 50 mcg/mL；產品規格與實際配製量依院內核對",
         links: [{ label: "SCCM PADIS 2025", url: URLS.PADIS }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
@@ -2418,10 +2086,10 @@ const DRUGS = [
   {
     id: "nimbex",
     name: "Nimbex (Cisatracurium)",
-    generic: "神經肌肉阻斷劑 (NMBA，台灣核准 10 mg/5 mL)",
     keywords: "肌鬆 神經肌肉阻斷 nimbex cisatracurium ards",
     category: "sedation",
-    spec: "10 mg / 5 mL (2 mg/mL，台灣核准規格)",
+    spec: "10 mg / 5 mL (2 mg/mL)",
+    unitLabel: "支", unitDose: 10000, unitVol: 5, dispUnit: "mg", dispFactor: 1000,
     weightMode: "weight",
     doseUnit: "mcg/kg/min",
     concUnit: "mcg/cc",
@@ -2429,35 +2097,41 @@ const DRUGS = [
     doseStep: 0.1,
     softMax: 3,
     hardMax: 10,
-    rangeLines: {
-      main: "維持 1–3 mcg/kg/min",
-      sub: "（一般範圍 0.5–10 mcg/kg/min，依 TOF 四連刺激調整）"
-    },
+    startText: "1–3 mcg/kg/min",
+    maintText: "0.5–10 (依 TOF 調整)",
+    quickDoses: [
+      { label: "1", value: 1 },
+      { label: "2", value: 2 },
+      { label: "3", value: 3 }
+    ],
+    tags: ["需先充分鎮靜", "依 TOF 調整"],
     preps: [
       {
+        tag: "ASHP 原液",
         type: "ASHP S4S 標準純原液 (2 mg/mL)",
-        badgeKind: "ashp",
-        label: "10 支（100 mg，50 mL）原液，置入適當注射器",
+        label: "10 支 (100 mg) 原液 50 mL 空針",
+        count: 10, vol: 50, mode: "fixed",
         conc: 2000,
         concText: "2,000",
         diluent: "不需稀釋",
-        warning: "ASHP 2026/09 Cisatracurium 標準濃度為 2 mg/mL，並標示原液使用。SCCM 2026 ARDS 神經肌肉阻斷指引：成人 ARDS、PaO2/FiO2 <150 且持續低氧及／或在鎮靜下仍無法達成呼吸器目標時，條件式建議使用 NMBA（低確定性）；給藥前須有足夠鎮靜止痛，並依臨床/院內方案監測。",
-        displacement: "100 mg/50 mL 原液，濃度 2 mg/mL（2,000 mcg/mL）；符合 ASHP S4S 2026 Cisatracurium 原液標準。SCCM NMBA 建議僅適用特定 ARDS 情境。",
-        ref: "來源：SCCM NMBA in ARDS 2026; ASHP S4S, Sep 2026; 台灣現行 Nimbex 仿單待核對",
-        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Cisatracurium 2 mg/mL；SCCM 2026 NMBA 指引有條件建議限於特定 ARDS 情境",
+        warning: "ASHP 2026/09 Cisatracurium 標準濃度為 2 mg/mL 原液使用。SCCM 2026 ARDS 神經肌肉阻斷指引：成人 ARDS、PaO2/FiO2 <150 且持續低氧及／或在鎮靜下仍無法達成呼吸器目標時，條件式建議使用 NMBA（低確定性）；給藥前須有足夠鎮靜止痛，並依 TOF 與臨床方案監測。",
+        displacement: "100 mg / 50 mL 原液，濃度 2 mg/mL（2,000 mcg/mL）；符合 ASHP S4S 2026 Cisatracurium 原液標準。",
+        ref: "來源：SCCM NMBA in ARDS 2026; ASHP S4S, Sep 2026; 台灣 Nimbex 10 mg/5 mL 規格",
+        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Cisatracurium 2 mg/mL（單支 10 mg/5 mL 已與院內品項確認）",
         links: [{ label: "SCCM NMBA 2026", url: URLS.NMBA }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
       },
       {
+        tag: "稀釋 1mg",
         type: "低濃度稀釋泡法 [非ASHP]",
-        badgeKind: "warn",
-        label: "5 支（50 mg，25 mL）＋25 mL 稀釋液，定容至 50 mL 空針",
+        label: "5 支 (50 mg) ＋ 25 mL（50 mL 空針）",
+        count: 5, vol: 50, mode: "fixed",
         conc: 1000,
         concText: "1,000",
         diluent: "N/S 或 D5W",
-        warning: "1 mg/mL 為本表低濃度稀釋方案，非 ASHP S4S 的 2 mg/mL 標準原液濃度。須核對稀釋液、穩定性、容器及本院肌鬆藥幫浦設定；肌鬆期間需同步確保充分鎮靜止痛與呼吸器照護。",
-        displacement: "50 mg/50 mL 空針定容，濃度 1 mg/mL；非 ASHP S4S 2026 Cisatracurium 2 mg/mL 標準，稀釋安定性與相容性須藥師依本院產品資料確認。",
-        ref: "來源：SCCM NMBA in ARDS 2026; ASHP S4S, Sep 2026; 台灣現行 Nimbex 仿單待核對",
-        reviewStatus: "1 mg/mL 非 ASHP S4S 2026 標準；稀釋安定性與相容性須藥師依本院產品資料確認",
+        warning: "1 mg/mL 為低濃度稀釋方案，非 ASHP S4S 的 2 mg/mL 標準原液濃度。肌鬆期間需同步確保充分鎮靜止痛與呼吸器照護。",
+        displacement: "5 支 25 mL ＋ 25 mL N/S ＝ 50 mL 空針，濃度 1 mg/mL（1,000 mcg/mL）。",
+        ref: "來源：SCCM NMBA in ARDS 2026; ASHP S4S, Sep 2026",
+        reviewStatus: "1 mg/mL 非 ASHP S4S 2026 標準；稀釋安定性與相容性須依本院產品資料確認",
         links: [{ label: "SCCM NMBA 2026", url: URLS.NMBA }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
       }
     ]
@@ -2465,10 +2139,10 @@ const DRUGS = [
   {
     id: "lasix",
     name: "Lasix (Furosemide)",
-    generic: "亨利氏環利尿劑（固定劑量，不需體重）",
     keywords: "利尿 lasix furosemide",
     category: "other",
     spec: "20 mg / 2 mL",
+    unitLabel: "支", unitDose: 20, unitVol: 2, dispUnit: "mg", dispFactor: 1,
     weightMode: "fixed",
     doseUnit: "mg/hr",
     concUnit: "mg/cc",
@@ -2476,46 +2150,53 @@ const DRUGS = [
     doseStep: 1,
     softMax: 20,
     hardMax: 40,
-    rangeLines: {
-      main: "先 IV bolus 20–40 mg，連續輸注 5–20 mg/hr",
-      sub: "（一般上限 40；FDA 最大速率 ≤ 4 mg/min）"
-    },
+    startText: "先 bolus 20–40 mg；5–10 mg/hr",
+    maintText: "5–20 mg/hr (上限 40)",
+    quickDoses: [
+      { label: "5", value: 5 },
+      { label: "10", value: 10 },
+      { label: "20", value: 20 }
+    ],
+    tags: ["避光", "速率 ≤4 mg/min"],
     preps: [
       {
+        tag: "院內預設",
         type: "單位常規 Syringe Pump [非ASHP]",
-        badgeKind: "warn",
-        label: "10 支（200 mg，20 mL）＋30 mL 稀釋液，定容至 50 mL 空針",
+        label: "10 支 (200 mg) ＋ 30 mL（50 mL 空針）",
+        count: 10, vol: 50, mode: "fixed",
         conc: 4,
         concText: "4",
         diluent: "優先 N/S（避光）",
-        warning: "KDIGO AKI/AKD 公開審查草案（封面標示 2027 指引、2026/03 公開審查）：成人 AKI 第 1–2 期 FST 用於評估進展至第 3 期風險，建議等級 2C；無既往 loop diuretic 暴露者 1.0 mg/kg IV，有既往暴露者 1.5 mg/kg IV（此為風險分層測試，不是一般利尿劑處方）。草案另建議臨床顯著體液過負荷可使用利尿劑（2B），成人初始策略通常先間歇 bolus。FDA 仿單：注射液 pH 約 9，pH <7 可能析出；高劑量輸注前配製液 pH 應調至 >5.5，並以 ≤4 mg/min 控速；酸性藥物不可同管同時輸注。",
-        displacement: "200 mg/50 mL 空針定容，濃度 4 mg/mL；非 ASHP S4S 2026 Furosemide 標準濃度。KDIGO 文件為 2027 指引公開審查草案，不是定稿。",
+        warning: "KDIGO AKI/AKD 公開審查草案（2027 指引草案）：成人 AKI 第 1–2 期 FST 用於風險分層測試（2C），體液過負荷可使用利尿劑（2B），初始策略通常先間歇 bolus。FDA 仿單：注射液 pH 約 9，pH <7 可能析出；高劑量輸注前配製液 pH 應調至 >5.5，並以 ≤4 mg/min 控速；酸性藥物不可同管同時輸注。",
+        displacement: "10 支 20 mL ＋ 30 mL N/S ＝ 50 mL 空針，濃度 4 mg/mL；非 ASHP S4S 標準濃度。",
         ref: "來源：KDIGO 2027 AKI/AKD public-review draft, Mar 2026; FDA Furosemide label 2024; ASHP S4S, Sep 2026",
-        reviewStatus: "4 mg/mL 非 ASHP S4S 2026 Furosemide 標準濃度；KDIGO 文件為 2027 指引公開審查草案，不是定稿",
+        reviewStatus: "4 mg/mL 非 ASHP S4S 2026 Furosemide 標準濃度；KDIGO 文件為 2027 指引公開審查草案",
         links: [{ label: "KDIGO 2027 草案", url: URLS.KDIGO_DRAFT }, { label: "FDA 仿單 2024", url: URLS.FDA_LASIX }]
       },
       {
+        tag: "ASHP 2mg",
         type: "ASHP 2 mg/mL 參考濃度（本配方約 1.67 mg/mL）",
-        badgeKind: "ashp",
-        label: "10 支（200 mg，20 mL）＋100 mL",
-        conc: 1.6666666666666667,
+        label: "10 支 (200 mg) ＋ 100 mL",
+        count: 10, vol: 100, mode: "add",
+        conc: 200 / 120,
         concText: "1.67",
         diluent: "優先 N/S（避光）",
-        warning: "ASHP 2026/09 Furosemide 成人連續輸注標準濃度包含 2 mg/mL 與 10 mg/mL。KDIGO 公開審查草案指出，成人 AKI 初始利尿策略通常先間歇 bolus；在已證實利尿反應、持續利尿需求或難治性體液過負荷等選定情境，才考慮連續輸注，需密切監測體液狀態、血壓、尿量與電解質。",
+        warning: "ASHP 2026/09 Furosemide 成人連續輸注標準濃度包含 2 mg/mL 與 10 mg/mL；連續輸注須密切監測體液狀態、血壓、尿量與電解質。",
         displacement: "理論濃度約 1.667 mg/mL（200 mg ÷ 120 mL）。",
         ref: "來源：ASHP S4S, Sep 2026; KDIGO 2027 draft, Mar 2026",
         reviewStatus: "ASHP S4S 2026 標準濃度為 Furosemide 2 mg/mL；本配方理論估算約 1.67 mg/mL",
         links: [{ label: "KDIGO 2027 草案", url: URLS.KDIGO_DRAFT }, { label: "FDA 仿單 2024", url: URLS.FDA_LASIX }]
       },
       {
+        tag: "原液 10mg",
         type: "ASHP S4S 限水原液 (10 mg/mL)",
-        badgeKind: "ashp",
-        label: "25 支（500 mg）原液 50 mL，置入適當注射器",
+        label: "25 支 (500 mg) 原液 50 mL 空針",
+        count: 25, vol: 50, mode: "fixed",
         conc: 10,
         concText: "10",
         diluent: "不需稀釋（避光）",
-        warning: "ASHP 2026/09 Furosemide 成人連續輸注標準濃度包含 10 mg/mL。高濃度原液輸注必須由電子幫浦控速；另依 FDA 仿單確認配製液 pH、≤4 mg/min 速率、容器及共管限制，不能只以濃度標準推定相容性或穩定期限。",
-        displacement: "500 mg/50 mL 原液，濃度 10 mg/mL；符合 ASHP S4S 2026 Furosemide 參考標準。高濃度原液輸注須以幫浦控速，並依 FDA 仿單核對 pH、≤4 mg/min 速率及共管限制。",
+        warning: "ASHP 2026/09 成人標準包含 10 mg/mL；高濃度原液輸注必須由電子幫浦控速，並依 FDA 仿單確認 pH、≤4 mg/min 速率及共管限制。",
+        displacement: "500 mg / 50 mL 原液，濃度 10 mg/mL；符合 ASHP S4S 2026 Furosemide 參考標準。",
         ref: "來源：ASHP S4S, Sep 2026; FDA Furosemide label 2024",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對：Furosemide 10 mg/mL；輸注速率與 pH 注意事項依仿單",
         links: [{ label: "KDIGO 2027 草案", url: URLS.KDIGO_DRAFT }, { label: "FDA 仿單 2024", url: URLS.FDA_LASIX }]
@@ -2525,10 +2206,10 @@ const DRUGS = [
   {
     id: "heparin",
     name: "Heparin (UFH)",
-    generic: "傳統未分餾肝素｜ISMP 高警訊抗凝血藥",
     keywords: "肝素 抗凝血 heparin ufh aptt",
     category: "other",
     spec: "25,000 U / 5 mL (5,000 U/mL)",
+    unitLabel: "瓶", unitDose: 25000, unitVol: 5, dispUnit: "U", dispFactor: 1,
     weightMode: "weight",
     doseUnit: "Units/kg/hr",
     concUnit: "Units/cc",
@@ -2536,35 +2217,41 @@ const DRUGS = [
     doseStep: 1,
     softMax: 20,
     hardMax: 25,
-    rangeLines: {
-      main: "VTE/PE：18 U/kg/hr；ACS：12 U/kg/hr",
-      sub: "（ACS 起始上限 1,000 U/hr，依 aPTT/anti-Xa 調整）"
-    },
+    startText: "ACS 12 / VTE 18 U/kg/hr",
+    maintText: "依 aPTT / anti-Xa 調整",
+    quickDoses: [
+      { label: "ACS 12", value: 12 },
+      { label: "VTE 18", value: 18 }
+    ],
+    extraNote: "※ 依 ACS / VTE protocol 核對（ACS 起始上限 1,000 U/hr）",
+    tags: ["ISMP 高警訊", "監測 aPTT / PLT"],
     preps: [
       {
-        type: "ASHP 100 U/mL 參考濃度（本配方約 98.04 U/mL）",
-        badgeKind: "ashp",
-        label: "1 瓶（25,000 U，5 mL）＋250 mL",
-        conc: 98.039215686274517,
-        concText: "98.04",
+        tag: "院內預設",
+        type: "單位常規 / 台灣常見 [非ASHP]",
+        label: "1 瓶 (25,000 U) ＋ 500 mL",
+        count: 1, vol: 500, mode: "add",
+        conc: 25000 / 505,
+        concText: "49.50",
         diluent: "N/S 或 D5W",
-        warning: "ASHP 2026/09 成人連續輸注標準為 UFH 100 units/mL。aPTT 或 anti-Xa 依 UFH 治療方案監測，通常在開始或調整輸注後約 6 小時複查，達標後依院內 protocol 延長間隔；血小板監測頻率應依 HIT 風險、治療天數與院內規範安排，不能寫成每 6 小時與 aPTT 同步檢測。ACS 與 VTE 起始劑量不可互相套用。",
-        displacement: "理論濃度約 98.04 U/mL（25,000 U ÷ 255 mL）。",
-        ref: "來源：ASHP S4S, Sep 2026; 2025 ACS guideline; 院內 UFH protocol",
-        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Heparin 100 U/mL；aPTT/anti-Xa 與血小板監測頻率分開依方案",
+        warning: "院內 Heparin 流程：Loading dose ＝ 體重 × 60 U（ACS 上限 4,000 U），持續維持 ACS 12 U/kg/hr（起始上限 1,000 U/hr）／VTE 18 U/kg/hr；不可互相套用。約 6 小時複查 aPTT / anti-Xa；血小板依 HIT 風險與院內規範監測。50 U/mL 非 ASHP 2026/09 成人標準（ASHP 為 100 U/mL）。",
+        displacement: "理論濃度約 49.50 U/mL（25,000 U ÷ 505 mL；院內常記 1 mL ≈ 50 U）。",
+        ref: "來源：ASHP S4S, Sep 2026; ISMP; 2025 ACS guideline; 院內 UFH protocol",
+        reviewStatus: "50 U/mL 非 ASHP S4S 2026 標準濃度；院內稀釋方案與安定性依本院流程確認",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "ACS 2025", url: URLS.ACS }]
       },
       {
-        type: "單位常規 / 台灣常見 [非ASHP]",
-        badgeKind: "warn",
-        label: "1 瓶（25,000 U，5 mL）＋500 mL",
-        conc: 49.504950495049506,
-        concText: "49.50",
+        tag: "ASHP 100U",
+        type: "ASHP 100 U/mL 參考濃度（本配方約 98.04 U/mL）",
+        label: "1 瓶 (25,000 U) ＋ 250 mL",
+        count: 1, vol: 250, mode: "add",
+        conc: 25000 / 255,
+        concText: "98.04",
         diluent: "N/S 或 D5W",
-        warning: "50 units/mL 為本表列出的院內常見濃度，不屬 ASHP 2026/09 的成人標準濃度（100 units/mL）。須核對本院實際瓶裝規格、總量、輸液幫浦藥庫及 UFH protocol；血小板依 HIT 風險與院內流程監測，不應固定標示每 6 小時一次。",
-        displacement: "理論濃度約 49.50 U/mL（25,000 U ÷ 505 mL）。",
-        ref: "來源：ASHP S4S, Sep 2026; ISMP; 院內 UFH protocol",
-        reviewStatus: "50 U/mL 非 ASHP S4S 2026 標準濃度；院內稀釋方案與安定性待核對",
+        warning: "ASHP 2026/09 成人連續輸注標準為 UFH 100 units/mL。aPTT 或 anti-Xa 依 UFH 治療方案監測，開始或調整後約 6 小時複查；血小板依 HIT 風險與院內規範安排。",
+        displacement: "理論濃度約 98.04 U/mL（25,000 U ÷ 255 mL）。",
+        ref: "來源：ASHP S4S, Sep 2026; 2025 ACS guideline; 院內 UFH protocol",
+        reviewStatus: "ASHP S4S 2026 標準濃度已核對：Heparin 100 U/mL；aPTT/anti-Xa 與血小板監測分開依方案",
         links: [{ label: "ASHP S4S 2026", url: URLS.ASHP }, { label: "ACS 2025", url: URLS.ACS }]
       }
     ]
@@ -2572,10 +2259,10 @@ const DRUGS = [
   {
     id: "aggrastat",
     name: "Aggrastat (Tirofiban)",
-    generic: "GP IIb/IIIa 抗血小板劑｜須核對院內產品規格",
     keywords: "抗血小板 抗凝血 aggrastat tirofiban pci",
     category: "other",
     spec: "12.5 mg / 50 mL (250 mcg/cc)",
+    unitLabel: "瓶", unitDose: 12500, unitVol: 50, dispUnit: "mg", dispFactor: 1000,
     weightMode: "weight",
     doseUnit: "mcg/kg/min",
     concUnit: "mcg/cc",
@@ -2583,20 +2270,24 @@ const DRUGS = [
     doseStep: 0.001,
     softMax: 0.15,
     hardMax: 0.15,
-    rangeLines: {
-      main: "負荷 25 mcg/kg (3–5 min) → 維持 0.15 mcg/kg/min",
-      sub: "（CrCl ≤ 60 mL/min 減半為 0.075）"
-    },
+    startText: "負荷 25 mcg/kg",
+    maintText: "0.15 (CrCl≤60 減半 0.075)",
+    quickDoses: [
+      { label: "0.15", value: 0.15 },
+      { label: "CrCl≤60: 0.075", value: 0.075 }
+    ],
+    tags: ["CrCl≤60 減半"],
     preps: [
       {
-        type: "單位常規 / 原廠標準（依仿單特殊配製）",
-        badgeKind: "ashp",
-        label: "250 mL N/S 或 D5W 袋先抽除 50 mL，再加入 1 瓶 Aggrastat（12.5 mg，50 mL）",
+        tag: "原廠標準",
+        type: "單位常規 / 原廠標準（250 mL 袋先抽除 50 mL）",
+        label: "1 瓶 (12.5 mg) ＋ 200 mL",
+        count: 1, vol: 250, mode: "fixed",
         conc: 50,
         concText: "50",
         diluent: "N/S 或 D5W",
-        warning: "DailyMed Aggrastat 仿單：CrCl ≤60 mL/min（Cockcroft–Gault、實際體重）維持輸注降為 0.075 mcg/kg/min；負荷劑量與適應症依產品標示及 PCI 情境確認。2025 ACS 指引對 GPIIb/IIIa 抑制劑的使用情境須核對原文後再填 Class/LOE。另本列 12.5 mg/50 mL 規格須與本院實際品項標籤核對，DailyMed 可查到的預混袋為 12.5 mg/250 mL (50 mcg/mL)，不可混淆濃縮品與預混袋。",
-        displacement: "【仿單明確要求先抽除】台灣 Aggrastat 濃縮液仿單明確要求：自 250 mL N/S 或 D5W 袋先抽除 50 mL，再加入整瓶 50 mL 濃縮液；最終 250 mL、50 mcg/mL。",
+        warning: "DailyMed Aggrastat 仿單：CrCl ≤60 mL/min（Cockcroft–Gault、實際體重）維持輸注降為 0.075 mcg/kg/min；負荷劑量與適應症依產品標示及 PCI 情境確認。另本列 12.5 mg/50 mL 濃縮品須與 12.5 mg/250 mL 預混袋區分，勿混淆。",
+        displacement: "【仿單明確要求先抽除】自 250 mL N/S 或 D5W 袋先抽除 50 mL（剩 200 mL），再加入整瓶 50 mL 濃縮液；最終 250 mL、50 mcg/mL。",
         ref: "來源：DailyMed Aggrastat label; 2025 ACS guideline; 院內藥品標籤待核對",
         reviewStatus: "不屬 ASHP S4S 標準濃度項目；需核對本院 Tirofiban 產品型態、CrCl 劑量調整與輸注袋規格",
         links: [{ label: "DailyMed 仿單", url: URLS.DAILYMED_AGG }, { label: "Aggrastat 台灣仿單 PDF", url: URLS.AGGRASTAT_TW }, { label: "ACS 2025", url: URLS.ACS }]
@@ -2606,10 +2297,10 @@ const DRUGS = [
   {
     id: "insulin",
     name: "Insulin Pump (Regular Insulin)",
-    generic: "短效胰島素幫浦（固定劑量，不需體重）",
     keywords: "胰島素 血糖 insulin ri pump",
     category: "other",
     spec: "100 Units / mL",
+    unitLabel: "U", unitDose: 1, unitVol: 0.01, dispUnit: "U", dispFactor: 1,
     weightMode: "fixed",
     doseUnit: "Units/hr",
     concUnit: "Units/cc",
@@ -2617,21 +2308,25 @@ const DRUGS = [
     doseStep: 0.5,
     softMax: 10,
     hardMax: 20,
-    rangeLines: {
-      main: "持續高血糖 ≥ 180 mg/dL 啟動，目標 140–180 mg/dL",
-      sub: "（須依院內驗證之動態 Protocol 調整）"
-    },
+    startText: "持續 ≥180 mg/dL 啟動 (1–2 U/hr)",
+    maintText: "目標 140–180 mg/dL",
+    quickDoses: [
+      { label: "1", value: 1 },
+      { label: "2", value: 2 },
+      { label: "4", value: 4 }
+    ],
+    tags: ["目標 140–180", "依院內 Protocol"],
     preps: [
       {
+        tag: "ASHP 1U",
         type: "ASHP S4S 1 U/mL 標準（50 U/50 mL 空針方案）",
-        badgeKind: "ashp",
-        label: "Regular Insulin 50 U（0.5 mL）＋49.5 mL N/S，定容至 50 mL 空針",
-        altLabel: "另可依院內核准方案使用 100 U＋100 mL",
+        label: "RI 50 U ＋ 49.5 mL（50 mL 空針）",
+        count: 50, vol: 50, mode: "fixed",
         conc: 1,
         concText: "1",
         diluent: "0.9% N/S",
         warning: "ADA Standards of Care 2026：多數 ICU 成人持續高血糖達 ≥180 mg/dL，且 24 小時內兩次確認，才建議啟動或加強胰島素治療；啟動後目標通常 140–180 mg/dL。管路 priming 體積與作法依管路材質、型式、院內 protocol 及藥局規範，不將 20 mL 當成所有管路通用固定值。",
-        displacement: "主要方案：50 U/50 mL 空針定容，濃度 1 U/mL。替代方案 100 U 加入完整 100 mL 袋時，若藥液體積為 1 mL，估算為 0.99 U/mL；本表換算以主要 1 U/mL 空針方案為準。",
+        displacement: "50 U (0.5 mL) ＋ 49.5 mL N/S ＝ 50 mL 空針，濃度 1 U/mL；另可依院內核准方案使用 100 U＋100 mL。",
         ref: "來源：ADA Standards of Care 2026, Section 16; ASHP S4S, Sep 2026; ISMP; 院內 insulin infusion protocol",
         reviewStatus: "ASHP S4S 2026 標準濃度已核對：Regular insulin 1 U/mL；ADA 2026 門檻需持續高血糖兩次確認",
         links: [{ label: "ADA 2026", url: URLS.ADA }, { label: "ASHP S4S 2026", url: URLS.ASHP }]
@@ -2643,18 +2338,20 @@ const DRUGS = [
 let state = {
   category: "all",
   keyword: "",
-  selectedId: "bosmin",
+  selectedId: "levophed",
   prepIdx: 0,
+  custom: null, // { count, vol, mode }
   dosingMode: "fixed",
   weightRaw: "",
-  lastEdited: "dose"
+  lastEdited: "dose",
+  drawerOpen: false
 };
 
-const drugSelect = document.getElementById("drugSelect");
-const weightInput = document.getElementById("weightInput");
-const doseInput = document.getElementById("doseInput");
-const rateInput = document.getElementById("rateInput");
-const pageHeader = document.getElementById("pageHeader");
+const $ = id => document.getElementById(id);
+const drugSelect = $("drugSelect");
+const weightInput = $("weightInput");
+const doseInput = $("doseInput");
+const rateInput = $("rateInput");
 
 function escapeHtml(str) {
   return String(str)
@@ -2665,39 +2362,73 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function syncStickyOffset() {
-  if (!pageHeader) return;
-  const offset = Math.ceil(pageHeader.getBoundingClientRect().height) + 16;
-  document.documentElement.style.setProperty("--sticky-top", `${offset}px`);
-}
-
 function getCurrentDrug() {
   return DRUGS.find(d => d.id === state.selectedId) || DRUGS[0];
 }
 
 function getActiveConfig(drug = getCurrentDrug()) {
   if (drug.weightMode === "toggle") {
-    const isWeight = state.dosingMode === "weight";
-    const cfg = isWeight ? drug.weightConfig : drug.fixedConfig;
+    const isW = state.dosingMode === "weight";
+    const cfg = isW ? drug.weightConfig : drug.fixedConfig;
     return {
-      weightBased: isWeight,
-      modeLabel: isWeight ? "依體重計量 (院內習慣)" : "固定劑量 (ASHP 標準)",
+      weightBased: isW,
       doseUnit: cfg.doseUnit,
       startDose: cfg.startDose,
       doseStep: cfg.doseStep,
       softMax: cfg.softMax,
-      hardMax: cfg.hardMax
+      hardMax: cfg.hardMax,
+      startText: cfg.startText,
+      maintText: cfg.maintText,
+      quickDoses: cfg.quickDoses || []
     };
   }
-  const weightBased = drug.weightMode === "weight";
   return {
-    weightBased,
-    modeLabel: weightBased ? "必依體重計算" : "固定劑量（不需體重）",
+    weightBased: drug.weightMode === "weight",
     doseUnit: drug.doseUnit,
     startDose: drug.startDose,
     doseStep: drug.doseStep,
     softMax: drug.softMax,
-    hardMax: drug.hardMax
+    hardMax: drug.hardMax,
+    startText: drug.startText,
+    maintText: drug.maintText,
+    quickDoses: drug.quickDoses || []
+  };
+}
+
+function fmtNum(n) {
+  if (!Number.isFinite(n)) return "—";
+  if (n >= 100) return Number(n.toFixed(1)).toLocaleString();
+  if (n >= 1) return Number(n.toFixed(2)).toLocaleString();
+  return Number(n.toFixed(3)).toString();
+}
+
+function getActivePrep(drug = getCurrentDrug()) {
+  const basePrep = drug.preps[state.prepIdx] || drug.preps[0];
+  if (!state.custom) return basePrep;
+  const { count, vol, mode } = state.custom;
+  const totalDrug = count * drug.unitDose;
+  const drugVol = count * drug.unitVol;
+  const finalVol = mode === "add" ? (vol + drugVol) : vol;
+  const conc = finalVol > 0 ? totalDrug / finalVol : 0;
+  const dispAmt = Number((totalDrug / drug.dispFactor).toFixed(2)).toLocaleString();
+  const label = mode === "add"
+    ? `${count} ${drug.unitLabel} (${dispAmt} ${drug.dispUnit}) ＋ ${vol} mL`
+    : `${count} ${drug.unitLabel} (${dispAmt} ${drug.dispUnit})（${vol} mL 空針）`;
+  const customDisp = mode === "add"
+    ? `自訂加袋估算：${dispAmt} ${drug.dispUnit} ÷ (${vol} mL ＋ 藥液 ${Number(drugVol.toFixed(2))} mL = ${Number(finalVol.toFixed(2))} mL) ≈ ${fmtNum(conc)} ${drug.concUnit}。`
+    : `自訂總量計算：${dispAmt} ${drug.dispUnit} ÷ ${vol} mL ＝ ${fmtNum(conc)} ${drug.concUnit}。`;
+  return {
+    ...basePrep,
+    tag: "自訂",
+    type: `自訂泡法（基準：${basePrep.type}）`,
+    label,
+    count,
+    vol,
+    mode,
+    conc,
+    concText: fmtNum(conc),
+    displacement: customDisp,
+    isCustom: true
   };
 }
 
@@ -2713,20 +2444,19 @@ function getFilteredDrugs() {
     const matchCat = state.category === "all" || d.category === state.category;
     const matchKw = !kw ||
       d.name.toLowerCase().includes(kw) ||
-      d.generic.toLowerCase().includes(kw) ||
       (d.keywords && d.keywords.toLowerCase().includes(kw));
     return matchCat && matchKw;
   });
 }
 
-function populateSelect(autoSwitchIfMissing = true) {
+function populateSelect(forceFirst = false) {
   const list = getFilteredDrugs();
   if (list.length === 0) {
     drugSelect.innerHTML = `<option value="">查無符合關鍵字的藥品</option>`;
     return false;
   }
   drugSelect.innerHTML = list.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join("");
-  if (autoSwitchIfMissing && !list.some(d => d.id === state.selectedId)) {
+  if (forceFirst || !list.some(d => d.id === state.selectedId)) {
     state.selectedId = list[0].id;
   }
   drugSelect.value = state.selectedId;
@@ -2739,81 +2469,12 @@ function getEffectiveConcForDose(drug, prep, cfg) {
   return prep.conc;
 }
 
-function getBadgeClass(badgeKind) {
-  if (badgeKind === "warn") return "prep-tag non-ashp";
-  if (badgeKind === "neutral") return "prep-tag neutral";
-  return "prep-tag";
-}
-
-function renderDrugDetails() {
-  const drug = getCurrentDrug();
-  const prep = drug.preps[state.prepIdx] || drug.preps[0];
-  const cfg = getActiveConfig(drug);
-
-  document.getElementById("drugGeneric").textContent = drug.generic;
-  document.getElementById("drugSpec").textContent = `單支：${drug.spec}`;
-  document.getElementById("doseUnitLabel").textContent = cfg.doseUnit;
-  document.getElementById("doseStepBadge").textContent = `微調 ±${cfg.doseStep}`;
-
-  const modeBox = document.getElementById("modeSwitchSection");
-  if (drug.weightMode === "toggle") {
-    modeBox.style.display = "block";
-    document.getElementById("modeActiveBadge").textContent = `目前：${cfg.modeLabel}`;
-    document.getElementById("modeFixedBtn").classList.toggle("active", state.dosingMode === "fixed");
-    document.getElementById("modeWeightBtn").classList.toggle("active", state.dosingMode === "weight");
-  } else {
-    modeBox.style.display = "none";
-  }
-
-  const prepList = document.getElementById("prepList");
-  prepList.innerHTML = drug.preps.map((p, idx) => `
-    <div class="prep-item ${idx === state.prepIdx ? "selected" : ""}" role="button" tabindex="0" data-prep-idx="${idx}">
-      <div class="prep-info">
-        <div class="prep-head">
-          <span class="${getBadgeClass(p.badgeKind)}">${escapeHtml(p.type)}</span>
-          <span class="prep-sub">稀釋液：${escapeHtml(p.diluent)}</span>
-        </div>
-        <div class="prep-main">${escapeHtml(p.label)}</div>
-        ${p.altLabel ? `<div class="prep-alt">${escapeHtml(p.altLabel)}</div>` : ""}
-      </div>
-      <div class="prep-conc">${escapeHtml(p.concText)} ${escapeHtml(drug.concUnit)}</div>
-    </div>
-  `).join("");
-
-  document.getElementById("concDisplay").textContent = `${prep.concText} ${drug.concUnit}`;
-  document.getElementById("weightSection").style.display = cfg.weightBased ? "flex" : "none";
-
-  // 右欄步驟 4：加粗劑量範圍 + 單位維持於第一行尾端
-  const rl = drug.rangeLines;
-  document.getElementById("ebmRange").innerHTML = `
-    <span class="ebm-range-main">${escapeHtml(rl.main)}</span>
-    ${rl.sub ? `<span class="ebm-range-sub">${escapeHtml(rl.sub)}</span>` : ""}
-    ${rl.note ? `<span class="ebm-range-note">${escapeHtml(rl.note)}</span>` : ""}
-  `;
-  document.getElementById("ebmModeLabel").textContent = `計量模式：${cfg.modeLabel}`;
-  document.getElementById("softLimitVal").textContent = `${cfg.softMax} ${cfg.doseUnit}`;
-  document.getElementById("hardLimitVal").textContent = `${cfg.hardMax} ${cfg.doseUnit}`;
-  document.getElementById("ebmWarningHead").textContent = `臨床注意（${prep.type}）`;
-  document.getElementById("ebmWarning").textContent = prep.warning;
-  document.getElementById("ebmDisplacement").textContent = prep.displacement;
-  document.getElementById("ebmReviewStatus").textContent = prep.reviewStatus;
-  document.getElementById("ebmLinks").innerHTML = (prep.links || []).map(l =>
-    `<a class="ebm-link-chip" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(l.label)}</a>`
-  ).join("");
-  document.getElementById("ebmRef").textContent = prep.ref;
-
-  const dopaCard = document.getElementById("dopamineRefCard");
-  if (dopaCard) {
-    dopaCard.style.display = drug.id === "dopamine" ? "block" : "none";
-  }
-}
-
 function calcRateFromDose(doseVal) {
   const drug = getCurrentDrug();
-  const prep = drug.preps[state.prepIdx] || drug.preps[0];
+  const prep = getActivePrep(drug);
   const cfg = getActiveConfig(drug);
   const w = getEffectiveWeight();
-  if (!Number.isFinite(doseVal) || doseVal < 0) return "";
+  if (!Number.isFinite(doseVal) || doseVal < 0 || prep.conc <= 0) return "";
   if (cfg.weightBased && w === null) return "";
 
   const effConc = getEffectiveConcForDose(drug, prep, cfg);
@@ -2828,10 +2489,10 @@ function calcRateFromDose(doseVal) {
 
 function calcDoseFromRate(rateVal) {
   const drug = getCurrentDrug();
-  const prep = drug.preps[state.prepIdx] || drug.preps[0];
+  const prep = getActivePrep(drug);
   const cfg = getActiveConfig(drug);
   const w = getEffectiveWeight();
-  if (!Number.isFinite(rateVal) || rateVal < 0) return "";
+  if (!Number.isFinite(rateVal) || rateVal < 0 || prep.conc <= 0) return "";
   if (cfg.weightBased && w === null) return "";
 
   const effConc = getEffectiveConcForDose(drug, prep, cfg);
@@ -2846,84 +2507,142 @@ function calcDoseFromRate(rateVal) {
   return Number(dose.toFixed(2));
 }
 
-function updateRateStepBadge() {
-  const r = parseFloat(rateInput.value);
-  const step = (Number.isFinite(r) && r < 1) ? 0.01 : 0.1;
-  document.getElementById("rateStepBadge").textContent = `微調 ±${step}`;
+function renderDrugDetails() {
+  const drug = getCurrentDrug();
+  const prep = getActivePrep(drug);
+  const cfg = getActiveConfig(drug);
+
+  document.querySelectorAll(".cat-chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.cat === state.category);
+  });
+  $("drugSpec").textContent = `單支：${drug.spec}`;
+
+  // 左欄：標準泡法（預設僅露 1 條）
+  $("prepBadge").textContent = prep.tag;
+  $("prepBadge").className = prep.isCustom ? "prep-tag custom" : "prep-tag";
+  $("prepDiluent").textContent = `稀釋液：${prep.diluent}`;
+  $("prepFormula").textContent = prep.label;
+  $("concDisplay").textContent = `${prep.concText} ${drug.concUnit}`;
+  $("prepTags").innerHTML = (drug.tags || []).map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join("");
+
+  const otherCount = Math.max(0, drug.preps.length - 1);
+  $("togglePrepBtn").textContent = state.drawerOpen
+    ? "收合 ▴"
+    : (otherCount > 0 ? `換泡法 (${otherCount}) / 自訂 ▾` : "自訂泡法 ▾");
+  $("prepDrawer").classList.toggle("open", state.drawerOpen);
+
+  $("presetList").style.display = drug.preps.length > 1 ? "flex" : "none";
+  $("presetList").innerHTML = drug.preps.map((item, idx) => `
+    <button type="button" class="preset-btn ${!state.custom && idx === state.prepIdx ? "active" : ""}" data-pidx="${idx}">
+      <span class="preset-tag-cell"><span class="prep-tag">${escapeHtml(item.tag)}</span></span>
+      <span class="preset-formula-cell">${escapeHtml(item.label)}</span>
+      <span class="preset-conc-cell">${escapeHtml(item.concText)} ${escapeHtml(drug.concUnit)}</span>
+    </button>
+  `).join("");
+
+  const curCount = state.custom ? state.custom.count : prep.count;
+  const curVol = state.custom ? state.custom.vol : prep.vol;
+  $("customCountLabel").textContent = `藥品數量 (${drug.unitLabel})`;
+  if (document.activeElement !== $("customCount")) $("customCount").value = curCount;
+  if (document.activeElement !== $("customVol")) $("customVol").value = curVol;
+
+  // 右欄：計算機
+  $("modeSwitch").style.display = drug.weightMode === "toggle" ? "inline-flex" : "none";
+  $("modeFixedBtn").classList.toggle("active", state.dosingMode === "fixed");
+  $("modeWeightBtn").classList.toggle("active", state.dosingMode === "weight");
+  $("weightRow").style.display = cfg.weightBased ? "flex" : "none";
+
+  $("guideStart").textContent = cfg.startText;
+  $("guideMaint").textContent = cfg.maintText;
+  $("doseUnitLabel").textContent = cfg.doseUnit;
+  $("doseStepBadge").textContent = `±${cfg.doseStep}`;
+  $("extraShortNote").textContent = drug.extraNote || "";
+
+  // 底部收合詳細臨床資料
+  $("ebmWarningHead").textContent = `臨床注意（${prep.type}）`;
+  $("ebmWarning").textContent = prep.warning;
+  $("ebmDisplacement").textContent = prep.displacement;
+  $("ebmReviewStatus").textContent = prep.reviewStatus;
+  $("ebmLinks").innerHTML = (prep.links || []).map(l =>
+    `<a class="ebm-link-chip" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(l.label)}</a>`
+  ).join("");
+  $("ebmRef").textContent = prep.ref;
+
+  const dopaCard = $("dopamineRefCard");
+  if (dopaCard) {
+    dopaCard.style.display = drug.id === "dopamine" ? "block" : "none";
+  }
+
+  updateStatus();
 }
 
-function checkLimitsAndRenderSummary() {
+function updateStatus() {
   const drug = getCurrentDrug();
-  const prep = drug.preps[state.prepIdx] || drug.preps[0];
+  const prep = getActivePrep(drug);
   const cfg = getActiveConfig(drug);
   const w = getEffectiveWeight();
   const missingWeight = cfg.weightBased && w === null;
 
   const doseVal = parseFloat(doseInput.value);
   const rateVal = parseFloat(rateInput.value);
-  updateRateStepBadge();
 
-  const weightSection = document.getElementById("weightSection");
-  const hint = document.getElementById("weightHint");
-  if (missingWeight) {
-    weightSection.classList.add("weight-required");
-    hint.textContent = "⚠️ 體重依賴藥物必填";
-  } else {
-    weightSection.classList.remove("weight-required");
-    hint.textContent = `已套用輸入體重 ${w} kg`;
-  }
+  $("weightRow").classList.toggle("required", missingWeight);
+  $("weightHint").textContent = missingWeight ? "⚠️ 必填" : `已套用 ${w} kg`;
 
-  const alertEl = document.getElementById("limitAlert");
-  const doseBox = document.getElementById("doseBox");
-  alertEl.className = "limit-alert";
-  alertEl.textContent = "";
-  doseBox.classList.remove("danger-border");
-
-  if (missingWeight) {
-    alertEl.className = "limit-alert warn";
-    alertEl.textContent = "⚠️ 請先輸入病人體重 (kg) 後再換算";
-  } else if (Number.isFinite(doseVal) && doseVal > 0) {
-    if (cfg.hardMax && doseVal > cfg.hardMax) {
-      alertEl.className = "limit-alert danger";
-      alertEl.textContent = `⚠️ 已超過院內硬性警示值（${cfg.hardMax} ${cfg.doseUnit}）！此值為本表設定參數，請立即雙重核對醫囑、泡製規格、濃度與幫浦設定。`;
-      doseBox.classList.add("danger-border");
-    } else if (cfg.softMax && doseVal >= cfg.softMax) {
-      alertEl.className = "limit-alert warn";
-      alertEl.textContent = `⚡ 已達或超過院內軟警示值（${cfg.softMax} ${cfg.doseUnit}）！請依適應症、病人病況與院內 protocol 複核醫囑並嚴密監測。`;
+  // Heparin Loading (×60) 與維持 (×12)
+  const hepBar = $("heparinLoadingBar");
+  if (drug.id === "heparin") {
+    hepBar.style.display = "block";
+    if (w !== null) {
+      const loadRaw = Math.round(w * 60);
+      const loadStr = loadRaw > 4000 ? `${loadRaw.toLocaleString()} U（ACS 上限 4,000 U）` : `${loadRaw.toLocaleString()} U`;
+      const maintStr = `${Math.round(w * 12).toLocaleString()} U/hr`;
+      hepBar.textContent = `Loading (×60)：${loadStr} ｜ 持續 (×12)：${maintStr}`;
     } else {
-      alertEl.className = "limit-alert info";
-      alertEl.textContent = "ℹ️ 未達本表院內軟警示值（此為院內設定參數，未達警示值不等於已確認劑量正確，仍須核對醫囑與適應症）。";
+      hepBar.textContent = `Loading (體重 × 60)：___ U ｜ 持續 (體重 × 12)：___ U/hr`;
     }
   } else {
-    alertEl.className = "limit-alert info";
-    alertEl.textContent = "ℹ️ 請輸入醫囑目標劑量或目前 Pump 滴數進行雙向換算（可用 － / ＋ 逐格微調）。";
+    hepBar.style.display = "none";
   }
 
-  const hourlyTotal = (!missingWeight && Number.isFinite(rateVal) && rateVal >= 0) ? Number((rateVal * prep.conc).toFixed(2)) : null;
-  const hourlyUnit = drug.concUnit.replace("/cc", "/hr");
-  const dStr = Number.isFinite(doseVal) ? doseVal : "___";
-  const rStr = Number.isFinite(rateVal) ? rateVal : "___";
-  const weightLine = cfg.weightBased
-    ? (missingWeight ? `病人體重 <strong>尚未輸入</strong>｜` : `體重 <strong>${escapeHtml(w)} kg</strong>｜`)
-    : "";
-  const hourlyStr = hourlyTotal !== null ? `${hourlyTotal.toLocaleString()} ${escapeHtml(hourlyUnit)}` : "___";
-  const heparinNoteHtml = drug.id === "heparin"
-    ? `<div class="summary-note">※ 本工具無法辨識 ACS 或 VTE 適應症，不自動套用 1,000 U/hr 上限，請另依院內 UFH protocol 核對。</div>`
-    : "";
+  const rStep = (Number.isFinite(rateVal) && rateVal < 1) ? 0.01 : 0.1;
+  $("rateStepBadge").textContent = `±${rStep}`;
 
-  document.getElementById("orderSummary").innerHTML = `
-    <div class="summary-top">
-      <span class="summary-drug">${escapeHtml(drug.name)}</span>
-      <span class="summary-conc-pill">每 cc 含 ${escapeHtml(prep.concText)} ${escapeHtml(drug.concUnit)}</span>
-    </div>
-    <div class="summary-line">泡法：${escapeHtml(prep.label)}${prep.altLabel ? `（${escapeHtml(prep.altLabel)}）` : ""}</div>
-    <div class="summary-line">${weightLine}劑量 <strong>${escapeHtml(dStr)} ${escapeHtml(cfg.doseUnit)}</strong> ⇄ 滴數 <strong>${escapeHtml(rStr)} cc/hr</strong></div>
-    <div class="summary-hourly">每小時實際輸注總藥量（供總量核對）：<strong>${hourlyStr}</strong></div>
-    ${heparinNoteHtml}
-  `;
+  $("quickDoseRow").innerHTML = `<span class="quick-dose-label">一鍵帶入：</span>` + cfg.quickDoses.map(q => {
+    const match = Number.isFinite(doseVal) && Math.abs(doseVal - q.value) < 1e-6;
+    return `<button type="button" class="quick-dose-btn ${match ? "active" : ""}" data-qdose="${q.value}">${escapeHtml(q.label)}</button>`;
+  }).join("");
+
+  const doseBox = $("doseBox");
+  const rateBox = $("rateBox");
+  doseBox.classList.remove("active-source", "soft-alert", "hard-alert");
+  rateBox.classList.remove("active-source");
+
+  if (state.lastEdited === "dose") doseBox.classList.add("active-source");
+  else rateBox.classList.add("active-source");
+
+  if (Number.isFinite(doseVal) && doseVal > cfg.hardMax) {
+    doseBox.classList.add("hard-alert");
+  } else if (Number.isFinite(doseVal) && cfg.softMax < cfg.hardMax && doseVal >= cfg.softMax) {
+    doseBox.classList.add("soft-alert");
+  }
+
+  const hourlyUnit = drug.concUnit.replace("/cc", "/hr");
+  const hourly = (!missingWeight && Number.isFinite(rateVal) && rateVal >= 0) ? fmtNum(rateVal * prep.conc) : "—";
+  $("hourlyTotal").textContent = `每小時總量：${hourly} ${hourlyUnit}`;
 }
 
-// 精細逐格加減運算（不鎖倍數、避免浮點誤差）
+function recalc() {
+  if (state.lastEdited === "dose") {
+    const v = parseFloat(doseInput.value);
+    rateInput.value = Number.isFinite(v) ? calcRateFromDose(v) : "";
+  } else {
+    const v = parseFloat(rateInput.value);
+    doseInput.value = Number.isFinite(v) ? calcDoseFromRate(v) : "";
+  }
+  updateStatus();
+}
+
 function stepNumber(current, dir, step) {
   const base = Number.isFinite(current) && current >= 0 ? current : 0;
   const dec = (String(step).split(".")[1] || "").length;
@@ -2935,51 +2654,58 @@ function stepNumber(current, dir, step) {
 
 function stepDose(dir) {
   const cfg = getActiveConfig();
-  const curr = parseFloat(doseInput.value);
-  const next = stepNumber(curr, dir, cfg.doseStep);
   state.lastEdited = "dose";
-  document.getElementById("doseBox").classList.add("active-source");
-  document.getElementById("rateBox").classList.remove("active-source");
-  doseInput.value = next;
-  rateInput.value = calcRateFromDose(next);
-  checkLimitsAndRenderSummary();
+  doseInput.value = stepNumber(parseFloat(doseInput.value), dir, cfg.doseStep);
+  recalc();
 }
 
 function stepRate(dir) {
   const currRaw = parseFloat(rateInput.value);
   const curr = Number.isFinite(currRaw) && currRaw >= 0 ? currRaw : 0;
   const step = (dir > 0 ? curr < 1 - 1e-9 : curr <= 1 + 1e-9) ? 0.01 : 0.1;
-  const next = stepNumber(curr, dir, step);
   state.lastEdited = "rate";
-  document.getElementById("rateBox").classList.add("active-source");
-  document.getElementById("doseBox").classList.remove("active-source");
-  rateInput.value = next;
-  doseInput.value = calcDoseFromRate(next);
-  checkLimitsAndRenderSummary();
+  rateInput.value = stepNumber(curr, dir, step);
+  recalc();
 }
 
-function selectPrep(idx) {
-  state.prepIdx = idx;
+function selectDrug(id) {
+  if (!id) return;
+  state.selectedId = id;
+  state.prepIdx = 0;
+  state.custom = null;
+  state.dosingMode = "fixed";
+  state.lastEdited = "dose";
+  state.drawerOpen = false;
+
+  const dopaCard = $("dopamineRefCard");
+  if (dopaCard) dopaCard.open = false;
+
+  const cfg = getActiveConfig();
+  doseInput.value = cfg.startDose;
+  rateInput.value = calcRateFromDose(cfg.startDose);
   renderDrugDetails();
-  if (state.lastEdited === "dose") {
-    const d = parseFloat(doseInput.value);
-    rateInput.value = Number.isFinite(d) ? calcRateFromDose(d) : "";
-  } else {
-    const r = parseFloat(rateInput.value);
-    doseInput.value = Number.isFinite(r) ? calcDoseFromRate(r) : "";
-  }
-  checkLimitsAndRenderSummary();
+}
+
+function applyCustom(patch) {
+  const drug = getCurrentDrug();
+  const cur = getActivePrep(drug);
+  state.custom = {
+    count: state.custom ? state.custom.count : cur.count,
+    vol: state.custom ? state.custom.vol : cur.vol,
+    mode: state.custom ? state.custom.mode : cur.mode,
+    ...patch
+  };
+  renderDrugDetails();
+  recalc();
 }
 
 function switchDosingMode(nextMode) {
   const drug = getCurrentDrug();
   if (drug.weightMode !== "toggle" || state.dosingMode === nextMode) return;
-
   const prevRate = parseFloat(rateInput.value);
   state.dosingMode = nextMode;
   const cfg = getActiveConfig(drug);
   const w = getEffectiveWeight();
-  renderDrugDetails();
 
   if (Number.isFinite(prevRate) && prevRate > 0 && (!cfg.weightBased || w !== null)) {
     rateInput.value = prevRate;
@@ -2988,124 +2714,114 @@ function switchDosingMode(nextMode) {
     state.lastEdited = "dose";
     doseInput.value = cfg.startDose;
     rateInput.value = calcRateFromDose(cfg.startDose);
-    document.getElementById("doseBox").classList.add("active-source");
-    document.getElementById("rateBox").classList.remove("active-source");
   }
-  checkLimitsAndRenderSummary();
-}
-
-function onDrugChange() {
-  if (!drugSelect.value) return;
-  state.selectedId = drugSelect.value;
-  state.prepIdx = 0;
-  state.dosingMode = "fixed";
-  state.lastEdited = "dose";
-
-  const dopaCard = document.getElementById("dopamineRefCard");
-  if (dopaCard) dopaCard.open = false;
-
-  const cfg = getActiveConfig();
   renderDrugDetails();
-  // 預設設定為各藥起始最低劑量；若為依體重藥物且未輸體重，滴數維持空白
-  doseInput.value = cfg.startDose;
-  rateInput.value = calcRateFromDose(cfg.startDose);
-  document.getElementById("doseBox").classList.add("active-source");
-  document.getElementById("rateBox").classList.remove("active-source");
-  checkLimitsAndRenderSummary();
 }
 
-// 綁定 － / ＋ 與鍵盤上下鍵
-document.getElementById("doseMinusBtn").addEventListener("click", () => stepDose(-1));
-document.getElementById("dosePlusBtn").addEventListener("click", () => stepDose(1));
-document.getElementById("rateMinusBtn").addEventListener("click", () => stepRate(-1));
-document.getElementById("ratePlusBtn").addEventListener("click", () => stepRate(1));
-
-doseInput.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowUp") { e.preventDefault(); stepDose(1); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); stepDose(-1); }
+// Events
+$("catBar").addEventListener("click", e => {
+  const btn = e.target.closest(".cat-chip");
+  if (!btn) return;
+  state.category = btn.dataset.cat;
+  if (populateSelect(true)) selectDrug(drugSelect.value);
 });
 
-rateInput.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowUp") { e.preventDefault(); stepRate(1); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); stepRate(-1); }
-});
+const searchInput = $("searchInput");
+const clearSearch = $("clearSearch");
 
-document.getElementById("prepList").addEventListener("click", (e) => {
-  const item = e.target.closest(".prep-item");
-  if (item) selectPrep(Number(item.dataset.prepIdx));
-});
-
-document.getElementById("prepList").addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" && e.key !== " ") return;
-  const item = e.target.closest(".prep-item");
-  if (!item) return;
-  e.preventDefault();
-  selectPrep(Number(item.dataset.prepIdx));
-});
-
-document.getElementById("modeFixedBtn").addEventListener("click", () => switchDosingMode("fixed"));
-document.getElementById("modeWeightBtn").addEventListener("click", () => switchDosingMode("weight"));
-
-const searchInput = document.getElementById("searchInput");
-const clearSearch = document.getElementById("clearSearch");
-
-searchInput.addEventListener("input", (e) => {
+searchInput.addEventListener("input", e => {
   state.keyword = e.target.value;
   clearSearch.style.display = state.keyword ? "flex" : "none";
-  if (populateSelect(true)) onDrugChange();
+  if (populateSelect(true)) selectDrug(drugSelect.value);
 });
 
 clearSearch.addEventListener("click", () => {
   state.keyword = "";
   searchInput.value = "";
   clearSearch.style.display = "none";
-  if (populateSelect(true)) onDrugChange();
+  if (populateSelect(true)) selectDrug(drugSelect.value);
 });
 
-document.getElementById("catBar").addEventListener("click", (e) => {
-  if (!e.target.classList.contains("cat-chip")) return;
-  document.querySelectorAll(".cat-chip").forEach(c => c.classList.remove("active"));
-  e.target.classList.add("active");
-  state.category = e.target.dataset.cat;
-  if (populateSelect(true)) onDrugChange();
+drugSelect.addEventListener("change", () => selectDrug(drugSelect.value));
+$("togglePrepBtn").addEventListener("click", () => {
+  state.drawerOpen = !state.drawerOpen;
+  renderDrugDetails();
 });
 
-drugSelect.addEventListener("change", onDrugChange);
-
-weightInput.addEventListener("input", (e) => {
-  state.weightRaw = e.target.value;
-  if (state.lastEdited === "dose") {
-    const d = parseFloat(doseInput.value);
-    rateInput.value = Number.isFinite(d) ? calcRateFromDose(d) : "";
-  } else {
-    const r = parseFloat(rateInput.value);
-    doseInput.value = Number.isFinite(r) ? calcDoseFromRate(r) : "";
-  }
-  checkLimitsAndRenderSummary();
+$("presetList").addEventListener("click", e => {
+  const btn = e.target.closest(".preset-btn");
+  if (!btn) return;
+  state.prepIdx = Number(btn.dataset.pidx);
+  state.custom = null;
+  renderDrugDetails();
+  recalc();
 });
 
-doseInput.addEventListener("input", (e) => {
+document.querySelectorAll(".quick-vol-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const v = Number(btn.dataset.vol);
+    applyCustom({ vol: v, mode: v === 50 ? "fixed" : "add" });
+  });
+});
+
+$("resetPrepBtn").addEventListener("click", () => {
+  state.custom = null;
+  renderDrugDetails();
+  recalc();
+});
+
+$("customCount").addEventListener("input", e => {
+  const v = parseFloat(e.target.value);
+  if (Number.isFinite(v) && v > 0) applyCustom({ count: v });
+});
+
+$("customVol").addEventListener("input", e => {
+  const v = parseFloat(e.target.value);
+  if (Number.isFinite(v) && v > 0) applyCustom({ vol: v, mode: v <= 50 ? "fixed" : "add" });
+});
+
+$("modeFixedBtn").addEventListener("click", () => switchDosingMode("fixed"));
+$("modeWeightBtn").addEventListener("click", () => switchDosingMode("weight"));
+
+$("quickDoseRow").addEventListener("click", e => {
+  const btn = e.target.closest(".quick-dose-btn");
+  if (!btn) return;
+  const val = parseFloat(btn.dataset.qdose);
+  if (!Number.isFinite(val)) return;
   state.lastEdited = "dose";
-  document.getElementById("doseBox").classList.add("active-source");
-  document.getElementById("rateBox").classList.remove("active-source");
-  const d = parseFloat(e.target.value);
-  rateInput.value = Number.isFinite(d) ? calcRateFromDose(d) : "";
-  checkLimitsAndRenderSummary();
+  doseInput.value = val;
+  recalc();
 });
 
-rateInput.addEventListener("input", (e) => {
+weightInput.addEventListener("input", e => {
+  state.weightRaw = e.target.value;
+  recalc();
+});
+
+doseInput.addEventListener("input", () => {
+  state.lastEdited = "dose";
+  recalc();
+});
+
+rateInput.addEventListener("input", () => {
   state.lastEdited = "rate";
-  document.getElementById("rateBox").classList.add("active-source");
-  document.getElementById("doseBox").classList.remove("active-source");
-  const r = parseFloat(e.target.value);
-  doseInput.value = Number.isFinite(r) ? calcDoseFromRate(r) : "";
-  checkLimitsAndRenderSummary();
+  recalc();
 });
 
-window.addEventListener("resize", syncStickyOffset);
-if (typeof ResizeObserver !== "undefined" && pageHeader) {
-  new ResizeObserver(syncStickyOffset).observe(pageHeader);
-}
+$("doseMinusBtn").addEventListener("click", () => stepDose(-1));
+$("dosePlusBtn").addEventListener("click", () => stepDose(1));
+$("rateMinusBtn").addEventListener("click", () => stepRate(-1));
+$("ratePlusBtn").addEventListener("click", () => stepRate(1));
+
+doseInput.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp") { e.preventDefault(); stepDose(1); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); stepDose(-1); }
+});
+
+rateInput.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp") { e.preventDefault(); stepRate(1); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); stepRate(-1); }
+});
 
 const DOPAMINE_DOSES = [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
 const DOPAMINE_ROWS = [
@@ -3186,29 +2902,19 @@ function buildDopamineSheetHtml() {
 }
 
 const dopaSheetHtml = buildDopamineSheetHtml();
-document.getElementById("dopamineSheetInline").innerHTML = dopaSheetHtml;
-document.getElementById("dopamineSheetModal").innerHTML = dopaSheetHtml;
+$("dopamineSheetInline").innerHTML = dopaSheetHtml;
+$("dopamineSheetModal").innerHTML = dopaSheetHtml;
 
-const dopamineModal = document.getElementById("dopamineModal");
-document.getElementById("openDopamineModalBtn").addEventListener("click", () => {
-  dopamineModal.classList.add("open");
-});
-document.getElementById("closeDopamineModalBtn").addEventListener("click", () => {
-  dopamineModal.classList.remove("open");
-});
-dopamineModal.addEventListener("click", (e) => {
-  if (e.target === dopamineModal) dopamineModal.classList.remove("open");
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && dopamineModal.classList.contains("open")) {
-    dopamineModal.classList.remove("open");
-  }
+const dopamineModal = $("dopamineModal");
+$("openDopamineModalBtn").addEventListener("click", () => dopamineModal.classList.add("open"));
+$("closeDopamineModalBtn").addEventListener("click", () => dopamineModal.classList.remove("open"));
+dopamineModal.addEventListener("click", e => { if (e.target === dopamineModal) dopamineModal.classList.remove("open"); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && dopamineModal.classList.contains("open")) dopamineModal.classList.remove("open");
 });
 
-// 初始化
-syncStickyOffset();
-populateSelect(true);
-onDrugChange();
+populateSelect(false);
+selectDrug("levophed");
 </script>
 </body>
 </html>
