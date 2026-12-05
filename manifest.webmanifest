@@ -1,0 +1,25 @@
+{
+  "name": "ICU Pump 劑量速查",
+  "short_name": "IV Pump 速查",
+  "description": "ICU 常用 IV Pump 藥物泡法、每 cc 濃度與滴數雙向換算速查工具",
+  "start_url": "./ICU_Pump_%E8%97%A5%E7%89%A9%E6%B3%A1%E6%B3%95%E8%88%87%E5%8A%91%E9%87%8F%E6%8F%9B%E7%AE%97%E7%B8%BD%E8%A1%A8/ICU_Pump_Guide.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#15252f",
+  "theme_color": "#283e4b",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
