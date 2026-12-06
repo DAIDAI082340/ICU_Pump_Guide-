@@ -3513,8 +3513,8 @@ selectDrug("");
   const containerEl = document.querySelector(".container");
   if (!ptrEl || !ptrIcon || !ptrText) return;
 
-  const DEADZONE_PX = 14;
-  const TRIGGER_PX = 95;
+  const DEADZONE_PX = 36;
+  const TRIGGER_PX = 165;
   let armed = false;
   let isRefreshing = false;
   let dirLock = null; // null | "vertical" | "cancel"
@@ -3610,7 +3610,7 @@ selectDrug("");
       snapTimer = null;
     }
     if (containerEl) {
-      const pullOffset = Math.min(52, Math.round((dy - DEADZONE_PX) * 0.48));
+      const pullOffset = Math.min(52, Math.round((dy - DEADZONE_PX) * 0.36));
       containerEl.style.transition = "none";
       containerEl.style.transform = "translate3d(0, " + pullOffset + "px, 0)";
     }
