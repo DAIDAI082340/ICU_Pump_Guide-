@@ -1615,8 +1615,8 @@
       <span class="chev">▶</span>
     </summary>
     <div class="sub-body updates-body">
-      <h3>一、重大安全修正與架構修訂（2026-12-03／12-05 版面精簡與院內泡法對照）</h3>
-      <div class="update-item"><strong>取消體重預設 60 kg・預設起始最低劑量：</strong>未輸入有效體重時不計算滴數；選藥預設帶入該藥實證起始劑量方便微調（如 Levophed <code>0.01</code>、Bosmin <code>0.05</code>）。</div>
+      <h3>一、重大安全修正與架構修訂（2026-12-03／12-06 版面精簡與院內泡法對照）</h3>
+      <div class="update-item"><strong>體重預設 60 kg 與防呆鎖定・預設未選藥與起始劑量：</strong>體重預設帶入 <code>60 kg</code> 方便快速估算（若清空或輸入無效體重則鎖定不計算）；「全部 (15)」預設空白並依英文字母排序，選定藥品後自動帶入該藥實證起始劑量方便微調（如 Levophed <code>0.01</code>、Bosmin <code>0.05</code>）。</div>
       <div class="update-item"><strong>警示參數與盒色提示：</strong>採軟警示（黃框黃底）／硬性警示（紅框紅底）即時標示；警示參數不等同於所有適應症通用最大劑量，仍須核對醫囑與院內 protocol。</div>
       <div class="update-item"><strong>ASHP S4S (Sep 2026) 濃度逐項校正：</strong>Norepinephrine 128、Amiodarone 1.5/3.6 改標 <code>[非ASHP]</code>；Amiodarone 1.8、Dobutamine 2000、Nicardipine 0.2 列入 ASHP 標準。</div>
       <div class="update-item"><strong>Nimbex (SCCM 2026 NMBA in ARDS)：</strong>改採 2026/03 發布之成人 ARDS NMBA 指引（P/F &lt; 150 條件式建議），規格對照本院實際核准品項 <code>10 mg / 5 mL</code>。</div>
@@ -1644,7 +1644,7 @@
       <div class="update-item audit-pending"><strong>Y-site、溶媒、避光、保存期限：</strong>不同廠牌、容器與管路條件可能改變相容性，須查產品仿單與 Trissel / Micromedex 逐項確認。</div>
 
       <h3>四、理論濃度估算與特殊抽除原則</h3>
-      <div class="update-item displacement-info"><strong>理論濃度估算公式：</strong>預裝輸液袋配方以「藥物總量 ÷（輸液袋標示容量＋藥液加入體積）」估算理論濃度（自訂 50 mL 以下空針自動以總量計算）；雙向換算使用底層未格式化精度計算。</div>
+      <div class="update-item displacement-info"><strong>理論濃度估算公式：</strong>預裝輸液袋配方以「藥物總量 ÷（輸液袋標示容量＋藥液加入體積）」估算理論濃度（自訂 50 mL 以下自動以總量計算）；雙向換算使用底層未格式化精度計算。</div>
       <div class="update-item displacement-info"><strong>Overfill 與凍晶粉劑說明：</strong>市售輸液袋 Overfill 可能使實際體積與理論估算略有差異；PGE1 (Promostan) 凍晶粉劑尚未計入重溶後的實際加入體積，須依本院流程核對。</div>
       <div class="update-item displacement-info"><strong>特殊抽除備註：</strong><strong>Aggrastat (Tirofiban) 12.5 mg / 50 mL 濃縮液</strong> 依台灣仿單須自 250 mL N/S 或 D5W 輸液袋先抽除 50 mL（剩 200 mL），再加入整瓶 50 mL 濃縮液（最終 250 mL、50 mcg/mL）。</div>
       <div class="update-item displacement-info"><strong>相關仿單與文獻：</strong><a href="https://admincp.ktgh.com.tw/Upload/Medicine/250820045421923032WMJ1P.pdf" target="_blank" rel="noopener noreferrer">Aggrastat 台灣仿單 PDF</a>｜<a href="https://www.cth.org.tw/public/medi_news/fa3fe92f54b1a74d5bb73b08612d49ae.pdf" target="_blank" rel="noopener noreferrer">Promostan 台灣仿單</a>｜<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4771080/" target="_blank" rel="noopener noreferrer">IV 容器 Overfill 與體積置換文獻 (PMC4771080)</a></div>
@@ -2723,7 +2723,7 @@ function getActivePrep(drug = getCurrentDrug()) {
   };
 }
 
-// 取消預設 60 kg：無有效體重時回傳 null，禁止自動計算
+// 體重預設 60 kg；無有效體重時回傳 null，禁止自動計算
 function getEffectiveWeight() {
   const val = parseFloat(state.weightRaw);
   return (Number.isFinite(val) && val > 0) ? val : null;
