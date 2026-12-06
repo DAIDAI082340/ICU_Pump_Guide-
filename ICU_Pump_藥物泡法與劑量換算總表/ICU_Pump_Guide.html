@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IV Pump 速查" />
   <link rel="manifest" href="../manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=5" />
-  <link rel="apple-touch-icon" sizes="180x180" href="../icons/icon-180.png?v=5" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png?v=6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/icon-180.png?v=6" />
   <title>IV Pump 藥物泡法與劑量換算（精簡速查版）</title>
   <style>
     :root {
@@ -1413,7 +1413,7 @@
 <header id="pageHeader">
   <div class="header-inner">
     <div class="header-spacer" aria-hidden="true"></div>
-    <h1><img src="../icons/icon-180.png?v=5" alt="IV Pump Logo" class="header-logo" /><span>IV Pump 藥物泡法與劑量換算</span></h1>
+    <h1><img src="../icons/icon-180.png?v=6" alt="IV Pump Logo" class="header-logo" /><span>IV Pump 藥物泡法與劑量換算</span></h1>
     <div class="header-right">
       <div class="search-wrap">
         <input type="text" id="searchInput" placeholder="搜尋藥名 (如 Levophed, 正腎, 鎮靜...)" autocomplete="off" />
@@ -1699,7 +1699,7 @@ const DRUGS = [
   {
     id: "levophed",
     name: "Levophed (Norepinephrine)",
-    keywords: "正腎 升壓 首選 norepinephrine noradrenaline levophed",
+    keywords: "正腎 正腎上腺素 升壓 首選 norepinephrine noradrenaline levophed ne",
     category: "vaso",
     spec: "4 mg / 4 mL (base)",
     unitLabel: "支", unitDose: 4000, unitVol: 4, dispUnit: "mg", dispFactor: 1000,
@@ -1767,7 +1767,7 @@ const DRUGS = [
   {
     id: "bosmin",
     name: "Bosmin (Epinephrine)",
-    keywords: "腎上腺素 bosmin epinephrine 升壓",
+    keywords: "腎上腺素 bosmin epinephrine adrenaline epi 升壓",
     category: "vaso",
     spec: "1 mg / 1 mL",
     unitLabel: "支", unitDose: 1000, unitVol: 1, dispUnit: "mg", dispFactor: 1000,
@@ -1849,7 +1849,7 @@ const DRUGS = [
   {
     id: "dopamine",
     name: "Dopamine",
-    keywords: "多巴胺 dopamine 升壓 強心",
+    keywords: "多巴胺 dopamine dopamin intropin dopa 升壓 強心",
     category: "vaso",
     spec: "200 mg / 5 mL",
     unitLabel: "支", unitDose: 200000, unitVol: 5, dispUnit: "mg", dispFactor: 1000,
@@ -1903,7 +1903,7 @@ const DRUGS = [
   {
     id: "dobutamine",
     name: "Dobutamine",
-    keywords: "多巴酚丁胺 dobutamine 強心",
+    keywords: "多巴酚丁胺 dobutamine dobutamin dobu 強心",
     category: "vaso",
     spec: "250 mg / 5 mL",
     unitLabel: "支", unitDose: 250, unitVol: 5, dispUnit: "mg", dispFactor: 1,
@@ -1957,7 +1957,7 @@ const DRUGS = [
   {
     id: "amiodarone",
     name: "Amiodarone (Cordarone)",
-    keywords: "心律 cordarone amiodarone 抗心律不整",
+    keywords: "心律 cordarone amiodarone amio 抗心律不整",
     category: "cardiac",
     spec: "150 mg / 3 mL",
     unitLabel: "支", unitDose: 150, unitVol: 3, dispUnit: "mg", dispFactor: 1,
@@ -2023,7 +2023,7 @@ const DRUGS = [
   {
     id: "nicardipine",
     name: "Nicardipine (Perdipine)",
-    keywords: "降壓 perdipine nicardipine 擴血管",
+    keywords: "降壓 perdipine nicardipine nicardipin perdipin 擴血管",
     category: "cardiac",
     spec: "10 mg / 10 mL",
     unitLabel: "支", unitDose: 10, unitVol: 10, dispUnit: "mg", dispFactor: 1,
@@ -2091,7 +2091,7 @@ const DRUGS = [
   {
     id: "isoket",
     name: "Isoket (Isosorbide dinitrate)",
-    keywords: "擴血管 硝酸鹽 isoket isosorbide 肺水腫",
+    keywords: "擴血管 硝酸鹽 isoket isosorbide dinitrate isdn 肺水腫",
     category: "cardiac",
     spec: "10 mg / 10 mL",
     unitLabel: "支", unitDose: 10, unitVol: 10, dispUnit: "mg", dispFactor: 1,
@@ -2225,7 +2225,7 @@ const DRUGS = [
   {
     id: "dormicum",
     name: "Dormicum (Midazolam)",
-    keywords: "鎮靜 dormicum midazolam bzd",
+    keywords: "鎮靜 dormicum midazolam midaz bzd",
     category: "sedation",
     spec: "15 mg / 3 mL",
     unitLabel: "支", unitDose: 15, unitVol: 3, dispUnit: "mg", dispFactor: 1,
@@ -2300,7 +2300,7 @@ const DRUGS = [
   {
     id: "fentanyl",
     name: "Fentanyl",
-    keywords: "止痛 鎮痛 類鴉片 fentanyl",
+    keywords: "止痛 鎮痛 類鴉片 fentanyl fenta",
     category: "sedation",
     spec: "100 mcg / 2 mL",
     unitLabel: "支", unitDose: 100, unitVol: 2, dispUnit: "mcg", dispFactor: 1,
@@ -2375,7 +2375,7 @@ const DRUGS = [
   {
     id: "nimbex",
     name: "Nimbex (Cisatracurium)",
-    keywords: "肌鬆 神經肌肉阻斷 nimbex cisatracurium ards",
+    keywords: "肌鬆 神經肌肉阻斷 nimbex cisatracurium cisa ards",
     category: "sedation",
     spec: "10 mg / 5 mL",
     unitLabel: "支", unitDose: 10000, unitVol: 5, dispUnit: "mg", dispFactor: 1000,
@@ -2428,7 +2428,7 @@ const DRUGS = [
   {
     id: "lasix",
     name: "Lasix (Furosemide)",
-    keywords: "利尿 lasix furosemide",
+    keywords: "利尿 lasix furosemide furo",
     category: "other",
     spec: "20 mg / 2 mL",
     unitLabel: "支", unitDose: 20, unitVol: 2, dispUnit: "mg", dispFactor: 1,
@@ -2548,7 +2548,7 @@ const DRUGS = [
   {
     id: "aggrastat",
     name: "Aggrastat (Tirofiban)",
-    keywords: "抗血小板 抗凝血 aggrastat tirofiban pci",
+    keywords: "抗血小板 抗凝血 aggrastat tirofiban tiro pci",
     category: "other",
     spec: "12.5 mg / 50 mL",
     unitLabel: "瓶", unitDose: 12500, unitVol: 50, dispUnit: "mg", dispFactor: 1000,
@@ -2586,7 +2586,7 @@ const DRUGS = [
   {
     id: "insulin",
     name: "Insulin Pump (Regular Insulin)",
-    keywords: "胰島素 血糖 insulin ri pump",
+    keywords: "胰島素 血糖 insulin regular ri pump",
     category: "other",
     spec: "100 U / mL",
     unitLabel: "U", unitDose: 1, unitVol: 0.01, dispUnit: "U", dispFactor: 1,
@@ -2627,7 +2627,7 @@ const DRUGS = [
 let state = {
   category: "all",
   keyword: "",
-  selectedId: "levophed",
+  selectedId: "",
   prepIdx: 0,
   custom: null, // { count, vol, mode }
   dosingMode: "fixed",
@@ -2652,10 +2652,11 @@ function escapeHtml(str) {
 }
 
 function getCurrentDrug() {
-  return DRUGS.find(d => d.id === state.selectedId) || DRUGS[0];
+  return DRUGS.find(d => d.id === state.selectedId) || null;
 }
 
 function getActiveConfig(drug = getCurrentDrug()) {
+  if (!drug) return null;
   if (drug.weightMode === "toggle") {
     const isW = state.dosingMode === "weight";
     const cfg = isW ? drug.weightConfig : drug.fixedConfig;
@@ -2692,6 +2693,7 @@ function fmtNum(n) {
 }
 
 function getActivePrep(drug = getCurrentDrug()) {
+  if (!drug) return null;
   const basePrep = drug.preps[state.prepIdx] || drug.preps[0];
   if (!state.custom) return basePrep;
   const { count, vol, mode } = state.custom;
@@ -2727,24 +2729,98 @@ function getEffectiveWeight() {
   return (Number.isFinite(val) && val > 0) ? val : null;
 }
 
+function damerauDist(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        v = Math.min(v, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = v;
+    }
+  }
+  return dp[m][n];
+}
+
 function getFilteredDrugs() {
   const kw = state.keyword.trim().toLowerCase();
-  return DRUGS.filter(d => {
-    const matchCat = state.category === "all" || d.category === state.category;
-    const matchKw = !kw ||
-      d.name.toLowerCase().includes(kw) ||
-      (d.keywords && d.keywords.toLowerCase().includes(kw));
-    return matchCat && matchKw;
+  if (!kw) {
+    if (state.category === "all") {
+      return [...DRUGS].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+    }
+    return DRUGS.filter(d => d.category === state.category);
+  }
+
+  // 有搜尋關鍵字時一律跨全部分類搜尋，並依吻合度排序（單字完全/開頭吻合優先）
+  const exactRanked = [];
+  DRUGS.forEach((d, idx) => {
+    const full = `${d.name} ${d.keywords || ""}`.toLowerCase();
+    const tokens = full.split(/[\s()\/,，、\-]+/).filter(Boolean);
+    let tier = 0;
+    if (tokens.some(t => t === kw)) tier = 1;
+    else if (tokens.some(t => t.startsWith(kw))) tier = 2;
+    else if (full.includes(kw)) tier = 3;
+    if (tier > 0) exactRanked.push({ drug: d, tier, idx });
   });
+
+  if (exactRanked.length > 0) {
+    exactRanked.sort((a, b) => (a.tier - b.tier) || (a.idx - b.idx));
+    return exactRanked.map(item => item.drug);
+  }
+
+  // 英文輸入 ≥ 4 字元時提供輕量拼字容錯（如 Amiroda → Amiodarone）
+  if (kw.length >= 4 && /^[a-z0-9]+$/i.test(kw)) {
+    const maxDist = kw.length >= 6 ? 2 : 1;
+    const fuzzyRanked = [];
+    DRUGS.forEach((d, idx) => {
+      const full = `${d.name} ${d.keywords || ""}`.toLowerCase();
+      const tokens = full.split(/[\s()\/,，、\-]+/).filter(t => /^[a-z0-9]+$/i.test(t) && t.length >= 3);
+      let bestDist = Infinity;
+      for (const tok of tokens) {
+        if (Math.abs(tok.length - kw.length) <= maxDist) {
+          bestDist = Math.min(bestDist, damerauDist(kw, tok));
+        }
+        if (tok[0] === kw[0] && tok.length >= kw.length - 1) {
+          for (let len = Math.max(3, kw.length - 1); len <= Math.min(tok.length, kw.length + 1); len++) {
+            bestDist = Math.min(bestDist, damerauDist(kw, tok.slice(0, len)));
+          }
+        }
+      }
+      if (bestDist <= maxDist) fuzzyRanked.push({ drug: d, dist: bestDist, idx });
+    });
+    if (fuzzyRanked.length > 0) {
+      fuzzyRanked.sort((a, b) => (a.dist - b.dist) || (a.idx - b.idx));
+      return fuzzyRanked.map(item => item.drug);
+    }
+  }
+  return [];
 }
 
 function populateSelect(forceFirst = false) {
+  const hasKw = Boolean(state.keyword.trim());
   const list = getFilteredDrugs();
   if (list.length === 0) {
     drugSelect.innerHTML = `<option value="">查無符合關鍵字的藥品</option>`;
+    drugSelect.value = "";
     return false;
   }
-  drugSelect.innerHTML = list.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join("");
+
+  const optionsHtml = list.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join("");
+  if (!hasKw && state.category === "all") {
+    drugSelect.innerHTML = `<option value="">— 請選擇藥品 —</option>` + optionsHtml;
+    if (forceFirst || !list.some(d => d.id === state.selectedId)) {
+      state.selectedId = "";
+    }
+    drugSelect.value = state.selectedId;
+    return true;
+  }
+
+  drugSelect.innerHTML = optionsHtml;
   if (forceFirst || !list.some(d => d.id === state.selectedId)) {
     state.selectedId = list[0].id;
   }
@@ -2762,6 +2838,7 @@ function calcRateFromDose(doseVal) {
   const drug = getCurrentDrug();
   const prep = getActivePrep(drug);
   const cfg = getActiveConfig(drug);
+  if (!drug || !prep || !cfg) return "";
   const w = getEffectiveWeight();
   if (!Number.isFinite(doseVal) || doseVal < 0 || prep.conc <= 0) return "";
   if (cfg.weightBased && w === null) return "";
@@ -2780,6 +2857,7 @@ function calcDoseFromRate(rateVal) {
   const drug = getCurrentDrug();
   const prep = getActivePrep(drug);
   const cfg = getActiveConfig(drug);
+  if (!drug || !prep || !cfg) return "";
   const w = getEffectiveWeight();
   if (!Number.isFinite(rateVal) || rateVal < 0 || prep.conc <= 0) return "";
   if (cfg.weightBased && w === null) return "";
@@ -2804,6 +2882,58 @@ function renderDrugDetails() {
   document.querySelectorAll(".cat-chip").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.cat === state.category);
   });
+
+  const dopaCard = $("dopamineRefCard");
+  if (!drug || !prep || !cfg) {
+    $("drugSpec").textContent = "單支：—";
+    $("prepBadge").textContent = "未選藥";
+    $("prepBadge").className = "prep-tag";
+    $("prepDiluent").textContent = "";
+    $("prepFormula").textContent = "請先於上方選擇或搜尋藥品";
+    $("concDisplay").textContent = "—";
+    $("prepTags").innerHTML = "";
+
+    state.drawerOpen = false;
+    $("prepDrawer").classList.remove("open");
+    $("togglePrepBtn").textContent = "自訂泡法 ▾";
+    $("togglePrepBtn").disabled = true;
+    $("presetList").innerHTML = "";
+    $("presetList").style.display = "none";
+
+    $("modeSwitch").style.display = "none";
+    $("weightRow").style.display = "none";
+    $("guideStart").textContent = "—";
+    $("guideMaint").textContent = "—";
+    $("doseUnitLabel").textContent = "—";
+    $("doseStepBadge").textContent = "—";
+    $("extraShortNote").textContent = "";
+
+    doseInput.disabled = true;
+    rateInput.disabled = true;
+    $("doseMinusBtn").disabled = true;
+    $("dosePlusBtn").disabled = true;
+    $("rateMinusBtn").disabled = true;
+    $("ratePlusBtn").disabled = true;
+
+    $("ebmWarningHead").textContent = "臨床注意";
+    $("ebmWarning").textContent = "請先選擇藥品以檢視詳細臨床注意與實證資料。";
+    $("ebmDisplacement").textContent = "—";
+    $("ebmReviewStatus").textContent = "—";
+    $("ebmLinks").innerHTML = "";
+    $("ebmRef").textContent = "—";
+    if (dopaCard) dopaCard.style.display = "none";
+    updateStatus();
+    return;
+  }
+
+  $("togglePrepBtn").disabled = false;
+  doseInput.disabled = false;
+  rateInput.disabled = false;
+  $("doseMinusBtn").disabled = false;
+  $("dosePlusBtn").disabled = false;
+  $("rateMinusBtn").disabled = false;
+  $("ratePlusBtn").disabled = false;
+
   $("drugSpec").textContent = `單支：${drug.spec}`;
 
   // 左欄：標準泡法（預設僅露 1 條）
@@ -2863,7 +2993,6 @@ function renderDrugDetails() {
   ).join("");
   $("ebmRef").textContent = prep.ref;
 
-  const dopaCard = $("dopamineRefCard");
   if (dopaCard) {
     dopaCard.style.display = drug.id === "dopamine" ? "block" : "none";
   }
@@ -2875,6 +3004,22 @@ function updateStatus() {
   const drug = getCurrentDrug();
   const prep = getActivePrep(drug);
   const cfg = getActiveConfig(drug);
+  const hepBar = $("heparinLoadingBar");
+  const doseBox = $("doseBox");
+  const rateBox = $("rateBox");
+
+  if (!drug || !prep || !cfg) {
+    doseInput.value = "";
+    rateInput.value = "";
+    if (hepBar) hepBar.style.display = "none";
+    $("quickDoseRow").innerHTML = "";
+    $("rateStepBadge").textContent = "—";
+    doseBox.classList.remove("active-source", "soft-alert", "hard-alert");
+    rateBox.classList.remove("active-source");
+    $("hourlyTotal").textContent = "每小時總量：—";
+    return;
+  }
+
   const w = getEffectiveWeight();
   const missingWeight = cfg.weightBased && w === null;
 
@@ -2885,7 +3030,6 @@ function updateStatus() {
   $("weightHint").textContent = missingWeight ? "⚠️ 必填" : `已套用 ${w} kg`;
 
   // Heparin Loading (×60) 與維持 (×12)
-  const hepBar = $("heparinLoadingBar");
   if (drug.id === "heparin") {
     hepBar.style.display = "block";
     if (w !== null) {
@@ -2908,8 +3052,6 @@ function updateStatus() {
     return `<button type="button" class="quick-dose-btn ${match ? "active" : ""}" data-qdose="${q.value}">${escapeHtml(q.label)}</button>`;
   }).join("");
 
-  const doseBox = $("doseBox");
-  const rateBox = $("rateBox");
   doseBox.classList.remove("active-source", "soft-alert", "hard-alert");
   rateBox.classList.remove("active-source");
 
@@ -2928,6 +3070,10 @@ function updateStatus() {
 }
 
 function recalc() {
+  if (!getCurrentDrug()) {
+    updateStatus();
+    return;
+  }
   if (state.lastEdited === "dose") {
     const v = parseFloat(doseInput.value);
     rateInput.value = Number.isFinite(v) ? calcRateFromDose(v) : "";
@@ -2949,12 +3095,14 @@ function stepNumber(current, dir, step) {
 
 function stepDose(dir) {
   const cfg = getActiveConfig();
+  if (!cfg) return;
   state.lastEdited = "dose";
   doseInput.value = stepNumber(parseFloat(doseInput.value), dir, cfg.doseStep);
   recalc();
 }
 
 function stepRate(dir) {
+  if (!getCurrentDrug()) return;
   const currRaw = parseFloat(rateInput.value);
   const curr = Number.isFinite(currRaw) && currRaw >= 0 ? currRaw : 0;
   const step = (dir > 0 ? curr < 1 - 1e-9 : curr <= 1 + 1e-9) ? 0.01 : 0.1;
@@ -2964,7 +3112,16 @@ function stepRate(dir) {
 }
 
 function selectDrug(id) {
-  if (!id) return;
+  if (!id) {
+    state.selectedId = "";
+    state.prepIdx = 0;
+    state.custom = null;
+    state.drawerOpen = false;
+    const dopaCard = $("dopamineRefCard");
+    if (dopaCard) dopaCard.open = false;
+    renderDrugDetails();
+    return;
+  }
   state.selectedId = id;
   state.prepIdx = 0;
   state.custom = null;
@@ -2984,6 +3141,7 @@ function selectDrug(id) {
 function applyCustom(patch) {
   const drug = getCurrentDrug();
   const cur = getActivePrep(drug);
+  if (!drug || !cur) return;
   state.custom = {
     count: state.custom ? state.custom.count : cur.count,
     vol: state.custom ? state.custom.vol : cur.vol,
@@ -2996,7 +3154,7 @@ function applyCustom(patch) {
 
 function switchDosingMode(nextMode) {
   const drug = getCurrentDrug();
-  if (drug.weightMode !== "toggle" || state.dosingMode === nextMode) return;
+  if (!drug || drug.weightMode !== "toggle" || state.dosingMode === nextMode) return;
   const prevRate = parseFloat(rateInput.value);
   state.dosingMode = nextMode;
   const cfg = getActiveConfig(drug);
@@ -3017,8 +3175,12 @@ function switchDosingMode(nextMode) {
 $("catBar").addEventListener("click", e => {
   const btn = e.target.closest(".cat-chip");
   if (!btn) return;
+  state.keyword = "";
+  searchInput.value = "";
+  clearSearch.style.display = "none";
   state.category = btn.dataset.cat;
-  if (populateSelect(true)) selectDrug(drugSelect.value);
+  populateSelect(true);
+  selectDrug(drugSelect.value);
 });
 
 const searchInput = $("searchInput");
@@ -3027,17 +3189,37 @@ const clearSearch = $("clearSearch");
 searchInput.addEventListener("input", e => {
   state.keyword = e.target.value;
   clearSearch.style.display = state.keyword ? "flex" : "none";
-  if (populateSelect(true)) selectDrug(drugSelect.value);
+  if (!state.keyword.trim()) {
+    state.category = "all";
+    populateSelect(true);
+    selectDrug("");
+    return;
+  }
+  if (populateSelect(true)) {
+    const matched = DRUGS.find(d => d.id === drugSelect.value);
+    if (matched) state.category = matched.category;
+    selectDrug(drugSelect.value);
+  } else {
+    selectDrug("");
+  }
 });
 
 clearSearch.addEventListener("click", () => {
   state.keyword = "";
   searchInput.value = "";
   clearSearch.style.display = "none";
-  if (populateSelect(true)) selectDrug(drugSelect.value);
+  state.category = "all";
+  populateSelect(true);
+  selectDrug("");
 });
 
-drugSelect.addEventListener("change", () => selectDrug(drugSelect.value));
+drugSelect.addEventListener("change", () => {
+  if (drugSelect.value && state.keyword.trim()) {
+    const matched = DRUGS.find(d => d.id === drugSelect.value);
+    if (matched) state.category = matched.category;
+  }
+  selectDrug(drugSelect.value);
+});
 $("togglePrepBtn").addEventListener("click", () => {
   state.drawerOpen = !state.drawerOpen;
   renderDrugDetails();
@@ -3211,7 +3393,7 @@ document.addEventListener("keydown", e => {
 
 weightInput.value = state.weightRaw;
 populateSelect(false);
-selectDrug("levophed");
+selectDrug("");
 
 (function initPwaAndPullToRefresh() {
   let swReg = null;
